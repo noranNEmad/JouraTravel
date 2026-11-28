@@ -16,6 +16,6 @@ EXPOSE 8080
 COPY --from=build /app/publish .
 
 ENV ASPNETCORE_URLS=http://+:8080
-ENV DatabaseProvider=PostgreSQL
+ENV DatabaseProvider=Sqlite
 
 ENTRYPOINT ["dotnet", "InTrip.API.dll"]
