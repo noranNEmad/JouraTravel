@@ -94,14 +94,16 @@ export default function AuthModal({
 
   const fillDemoAdmin = () => {
     setMode("login");
-    setEmail();
-    setPassword();
+    setEmail("admin@intrip.com");
+    setPassword("AdminPassword123!");
+    setError("");
   };
 
   const fillDemoUser = () => {
     setMode("login");
-    setEmail();
-    setPassword();
+    setEmail("user@intrip.com");
+    setPassword("UserPassword123!");
+    setError("");
   };
 
   return (
