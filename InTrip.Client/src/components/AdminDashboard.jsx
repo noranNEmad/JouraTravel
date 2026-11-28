@@ -18,6 +18,15 @@ function WhatsAppIcon({ className = "w-4 h-4" }) {
   );
 }
 
+const formatBookingRef = (b) => {
+  if (!b) return '#JR-1000';
+  if (b.bookingReference) {
+    return String(b.bookingReference).startsWith('#') ? b.bookingReference : `#${b.bookingReference}`;
+  }
+  const num = b.id ? (1000 + Number(b.id)) : 1001;
+  return `#JR-${num}`;
+};
+
 export default function AdminDashboard({ destinations, categories, onBackToSite }) {
   const { isRtl, translateDestName, translateTripTitle } = useLanguage();
   const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'trips' | 'umrah'
@@ -185,7 +194,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
           : (isRtl ? 'قيد المراجعة' : 'Pending Review');
 
       return [
-        `#${b.bookingReference || b.id}`,
+        formatBookingRef(b),
         b.customerName || '',
         `\t${b.customerPhone || ''}`, // Prepending \t keeps leading zeros intact in Microsoft Excel
         tripTitle,
@@ -240,7 +249,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
     const tripTitle = booking.trip
       ? (translateTripTitle ? translateTripTitle(booking.trip.title) : booking.trip.title)
       : (isRtl ? 'الرحلة المطلوبة' : 'the requested trip');
-    const bookingRef = booking.bookingReference ? `#${booking.bookingReference}` : '';
+    const bookingRef = formatBookingRef(booking);
     const hotel = booking.selectedHotel || (isRtl ? 'الفندق الأساسي' : 'Standard Hotel');
     const people = booking.peopleCount || 1;
     const travelDate = booking.travelDate
@@ -1004,7 +1013,11 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                 <tbody className="divide-y divide-slate-100">
                   {bookings.map((b) => (
                     <tr key={b.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3 px-3 font-mono font-bold text-slate-900">#{b.bookingReference}</td>
+                      <td className="py-3 px-3 font-mono font-bold text-slate-900">
+                        <span className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-mono font-bold border border-slate-200 inline-block shadow-2xs">
+                          {formatBookingRef(b)}
+                        </span>
+                      </td>
                       <td className="py-3 px-3">
                         <div className="font-bold text-slate-900">{b.customerName}</div>
                         <div className="flex items-center gap-1.5 mt-0.5">
