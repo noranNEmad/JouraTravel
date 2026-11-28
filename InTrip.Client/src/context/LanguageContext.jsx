@@ -42,6 +42,19 @@ const categoryMap = {
   'طيران': 'Flights'
 };
 
+const tripTitleMap = {
+  'سحر واحة الغروب وبحيرات الملح في سيوة': 'Magic of Sunset Oasis & Salt Lakes in Siwa',
+  'مغامرة دهب والبلو هول وثري بولز': 'Dahab Adventure, Blue Hole & Three Pools',
+  'عطلة الاستجمام واليخوت بشرم الشيخ': 'Relaxation Vacation & Luxury Yachts in Sharm El-Sheikh',
+  'سحر النوبة والقرية النوبية ومعابد أسوان': 'Nubian Charm, Nubian Village & Aswan Temples',
+  'يوم المغامرة الكامل بالفيوم ووادى الريان': 'Full Day Adventure in Fayoum & Wadi El-Rayan',
+  'رحلة اليوم الواحد: شلالات وادي الريان، التزلج على الرمال، قعدة بدوية وحرب ألوان': 'One Day Trip: Wadi El-Rayan Falls, Sandboarding, Bedouin Camp & Color Festival',
+  '٤ أيام / ٣ ليالٍ في منتجع 5 نجوم مع رحلة يخت فاخرة لمحمية رأس محمد وجزيرة تيران': '4 Days / 3 Nights in 5-Star Resort with Luxury Yacht Cruise to Ras Mohamed & Tiran',
+  '٣ أيام / ليلتان بين ألوان بيوت النوبة المبهجة، معبد فيلة، وجزيرة هيسا بالنيل': '3 Days / 2 Nights among Colorful Nubian Houses, Philae Temple & Heissa Island on Nile',
+  '٣ أيام / ليلتان في دهب مع سفاري لاند كروزر للكانيون والبلوهول وسهرة جبل الطويلات': '3 Days / 2 Nights in Dahab with Land Cruiser Safari to Canyon, Blue Hole & Mountain Night',
+  '٤ أيام / ٣ ليالٍ في واحة سيوة الأسطورية: بحيرات الملح العائمة، سفاري بحر الرمال وعين كليوباترا': '4 Days / 3 Nights in Legendary Siwa: Floating Salt Lakes, Great Sand Sea Safari & Cleopatra Spring'
+};
+
 const translations = {
   ar: {
     // Top Bar
@@ -622,6 +635,11 @@ export function LanguageProvider({ children }) {
     return categoryMap[arabicCat] || arabicCat;
   };
 
+  const translateTripTitle = (title) => {
+    if (lang === 'ar' || !title) return title;
+    return tripTitleMap[title] || title;
+  };
+
   const isRtl = lang === 'ar';
 
   return (
@@ -632,6 +650,7 @@ export function LanguageProvider({ children }) {
       t, 
       translateDestName,
       translateCategoryName,
+      translateTripTitle,
       isRtl 
     }}>
       {children}

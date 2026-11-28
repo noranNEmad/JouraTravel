@@ -127,12 +127,16 @@ export default function ReviewsSection({
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                   </svg>
                 </div>
-                <h4 className="font-black text-base sm:text-lg mb-1">فتح البوست الأصلي على فيسبوك</h4>
+                <h4 className="font-black text-base sm:text-lg mb-1">
+                  {isRtl ? 'فتح البوست الأصلي على فيسبوك' : 'Open Original Post on Facebook'}
+                </h4>
                 <p className="text-xs text-blue-100 mb-4 max-w-sm">
-                  اضغط هنا للانتقال مباشرة إلى المنشور على فيسبوك والتفاعل معه وقراءة جميع التعليقات
+                  {isRtl 
+                    ? 'اضغط هنا للانتقال مباشرة إلى المنشور على فيسبوك والتفاعل معه وقراءة جميع التعليقات'
+                    : 'Click here to visit the original post on Facebook, interact, and read all traveler comments'}
                 </p>
                 <span className="inline-flex items-center gap-2 bg-[#d4af37] hover:bg-amber-400 text-[#071a33] font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition">
-                  <span>مشاهدة المنشور على فيسبوك</span>
+                  <span>{isRtl ? 'مشاهدة المنشور على فيسبوك' : 'View Post on Facebook'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -141,8 +145,12 @@ export default function ReviewsSection({
             {/* Bottom info link */}
             <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs bg-blue-50/60 p-3 rounded-2xl border border-blue-100">
               <div className="flex items-center gap-2 text-slate-700">
-                <span className="font-bold text-[#0a2240]">التقييمات الظاهرة:</span>
-                <span className="text-[11px] text-slate-600">أحمد طارق (تجربة كاملة ممتازة) • محمود الراوي (تقييم 10/10)</span>
+                <span className="font-bold text-[#0a2240]">{isRtl ? 'التقييمات الظاهرة:' : 'Featured Reviews:'}</span>
+                <span className="text-[11px] text-slate-600">
+                  {isRtl 
+                    ? 'أحمد طارق (تجربة كاملة ممتازة) • محمود الراوي (تقييم 10/10)'
+                    : 'Ahmed Tarek (Excellent Experience) • Mahmoud El-Rawy (10/10 Rating)'}
+                </span>
               </div>
               <a
                 href={facebookUrl}
@@ -150,7 +158,7 @@ export default function ReviewsSection({
                 rel="noopener noreferrer"
                 className="font-bold text-[#1877F2] hover:text-blue-800 flex items-center gap-1 shrink-0"
               >
-                <span>عرض على فيسبوك</span>
+                <span>{isRtl ? 'عرض على فيسبوك' : 'View on Facebook'}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -164,13 +172,13 @@ export default function ReviewsSection({
             <div className="bg-[#0a2240] rounded-3xl p-5 text-white shadow-xl relative overflow-hidden group border border-[#d4af37]/30">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[10px] font-bold text-[#d4af37] bg-white/10 px-3 py-1 rounded-full">
-                  غلاف سلسلة التقييمات
+                  {isRtl ? 'غلاف سلسلة التقييمات' : 'Reviews Showcase Cover'}
                 </span>
                 <button
                   type="button"
                   onClick={() => setActiveImageModal('/reviews/review-2.jpg')}
                   className="text-white/70 hover:text-white p-1 transition"
-                  title="تكبير"
+                  title={isRtl ? "تكبير" : "Zoom"}
                 >
                   <ZoomIn className="w-4 h-4" />
                 </button>
@@ -181,7 +189,7 @@ export default function ReviewsSection({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block relative rounded-2xl overflow-hidden bg-[#071a33] group/cvr cursor-pointer"
-                title="اضغط لفتح المنشور على فيسبوك"
+                title={isRtl ? "اضغط لفتح المنشور على فيسبوك" : "Click to view post on Facebook"}
               >
                 <img 
                   src="/reviews/review-2.jpg" 
@@ -191,15 +199,15 @@ export default function ReviewsSection({
                 <div className="absolute inset-0 bg-[#071a33]/60 opacity-0 group-hover/cvr:opacity-100 transition-opacity flex items-center justify-center">
                   <span className="inline-flex items-center gap-1.5 bg-[#1877F2] text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>عرض البوست في فيسبوك</span>
+                    <span>{isRtl ? 'عرض البوست في فيسبوك' : 'View Post on Facebook'}</span>
                   </span>
                 </div>
               </a>
 
-              <div className="mt-3 text-right">
+              <div className={`mt-3 ${isRtl ? 'text-right' : 'text-left'}`}>
                 <h4 className="font-bold text-sm text-[#d4af37]">Joura Travel - What Our Customers Say</h4>
                 <p className="text-[11px] text-blue-200 mt-1">
-                  شعار وهوية الشركة المعتمدة في نشر آراء المسافرين وتجاربهم
+                  {isRtl ? 'شعار وهوية الشركة المعتمدة في نشر آراء المسافرين وتجاربهم' : 'Official verified company brand identity for sharing traveler experiences and reviews'}
                 </p>
               </div>
             </div>
@@ -209,10 +217,10 @@ export default function ReviewsSection({
               <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h4 className="font-black text-xs text-slate-800 flex items-center gap-1.5">
                   <MessageSquare className="w-3.5 h-3.5 text-[#1877F2]" />
-                  <span>نصوص التقييمات الموثقة بالصورة</span>
+                  <span>{isRtl ? 'نصوص التقييمات الموثقة بالصورة' : 'Documented Photo Reviews'}</span>
                 </h4>
                 <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md">
-                  مؤكد 100%
+                  {isRtl ? 'مؤكد 100%' : '100% Verified'}
                 </span>
               </div>
 

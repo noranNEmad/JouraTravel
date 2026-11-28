@@ -7,8 +7,10 @@ import {
 } from 'lucide-react';
 import { tripsApi, bookingsApi, statsApi } from '../api';
 import { getUmrahPackages, saveUmrahPackages, getHajjPackages, saveHajjPackages } from '../utils/umrahData';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function AdminDashboard({ destinations, categories, onBackToSite }) {
+  const { isRtl, translateDestName, translateTripTitle } = useLanguage();
   const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'trips' | 'umrah'
   const [stats, setStats] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -519,7 +521,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 p-4 sm:p-8 text-right font-['Cairo',sans-serif]">
+    <div className={`min-h-screen bg-slate-100 p-4 sm:p-8 ${isRtl ? 'text-right' : 'text-left'} font-['Cairo',sans-serif]`} dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Top Header */}
@@ -530,13 +532,17 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-slate-900">لوحة تحكم الإدارة (Admin Panel)</h1>
+                <h1 className="text-2xl font-black text-slate-900">
+                  {isRtl ? 'لوحة تحكم الإدارة (Admin Panel)' : 'Admin Dashboard (Control Panel)'}
+                </h1>
                 <span className="bg-blue-100 text-[#0a3871] text-xs font-bold px-2.5 py-0.5 rounded-full">
-                  صلاحيات مدير النظام
+                  {isRtl ? 'صلاحيات مدير النظام' : 'System Admin'}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                إدارة كاملة للرحلات، باقات العمرة، الفنادق وصور الغرف، والبرامج اليومية وطلبات الحجز
+                {isRtl 
+                  ? 'إدارة كاملة للرحلات، باقات العمرة، الفنادق وصور الغرف، والبرامج اليومية وطلبات الحجز'
+                  : 'Full management of trips, Umrah packages, hotels, rooms, itineraries, and booking requests'}
               </p>
             </div>
           </div>
@@ -545,7 +551,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
             <button
               onClick={loadData}
               className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl transition cursor-pointer border border-slate-200"
-              title="تحديث البيانات"
+              title={isRtl ? "تحديث البيانات" : "Refresh Data"}
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -553,7 +559,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
               onClick={onBackToSite}
               className="bg-[#0a3871] hover:bg-[#072852] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-md shadow-blue-900/20"
             >
-              العودة للموقع الرئيسي
+              {isRtl ? 'العودة للموقع الرئيسي' : 'Back to Main Site'}
             </button>
           </div>
         </div>
@@ -562,24 +568,36 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-400">إجمالي الرحلات</span>
+              <span className="text-[11px] font-bold text-slate-400">
+                {isRtl ? 'إجمالي الرحلات' : 'Total Trips'}
+              </span>
               <div className="text-2xl font-black text-slate-900 mt-1">{stats.totalTrips}</div>
             </div>
             <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-400">إجمالي الحجوزات</span>
+              <span className="text-[11px] font-bold text-slate-400">
+                {isRtl ? 'إجمالي الحجوزات' : 'Total Bookings'}
+              </span>
               <div className="text-2xl font-black text-slate-900 mt-1">{stats.totalBookings}</div>
             </div>
             <div className="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-xs bg-amber-50/30">
-              <span className="text-[11px] font-bold text-amber-600">حجوزات قيد المراجعة</span>
+              <span className="text-[11px] font-bold text-amber-600">
+                {isRtl ? 'حجوزات قيد المراجعة' : 'Pending Bookings'}
+              </span>
               <div className="text-2xl font-black text-amber-700 mt-1">{stats.pendingBookings}</div>
             </div>
             <div className="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-xs bg-emerald-50/30">
-              <span className="text-[11px] font-bold text-emerald-600">باقات العمرة النشطة</span>
+              <span className="text-[11px] font-bold text-emerald-600">
+                {isRtl ? 'باقات العمرة النشطة' : 'Active Umrah Packages'}
+              </span>
               <div className="text-2xl font-black text-emerald-700 mt-1">{umrahPackages.length}</div>
             </div>
             <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs col-span-2 lg:col-span-1">
-              <span className="text-[11px] font-bold text-slate-400">إجمالي المبيعات المؤكدة</span>
-              <div className="text-2xl font-black text-slate-900 mt-1">{stats.totalRevenue.toLocaleString()} ج.م</div>
+              <span className="text-[11px] font-bold text-slate-400">
+                {isRtl ? 'إجمالي المبيعات المؤكدة' : 'Confirmed Revenue'}
+              </span>
+              <div className="text-2xl font-black text-slate-900 mt-1">
+                {stats.totalRevenue.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              </div>
             </div>
           </div>
         )}
@@ -596,7 +614,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                إدارة طلبات الحجز ({bookings.length})
+                {isRtl ? 'إدارة طلبات الحجز' : 'Booking Inquiries'} ({bookings.length})
               </button>
               <button
                 onClick={() => setActiveTab('trips')}
@@ -606,7 +624,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                إدارة برامج وفنادق الرحلات ({trips.length})
+                {isRtl ? 'إدارة برامج وفنادق الرحلات' : 'Trips & Hotels'} ({trips.length})
               </button>
               <button
                 onClick={() => setActiveTab('umrah')}
@@ -617,7 +635,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                 }`}
               >
                 <Moon className="w-4 h-4 text-amber-400" />
-                <span>السياحة الدينية ({umrahPackages.length + hajjPackages.length})</span>
+                <span>{isRtl ? 'السياحة الدينية' : 'Religious Tourism'} ({umrahPackages.length + hajjPackages.length})</span>
               </button>
             </div>
 
@@ -627,7 +645,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                 className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>إضافة رحلة جديدة</span>
+                <span>{isRtl ? 'إضافة رحلة جديدة' : '+ Add New Trip'}</span>
               </button>
             )}
 
@@ -637,7 +655,11 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                 className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-amber-500/20 transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>{religiousAdminTab === 'hajj' ? 'إضافة باقة حج جديدة' : 'إضافة برنامج عمرة جديد'}</span>
+                <span>
+                  {religiousAdminTab === 'hajj'
+                    ? (isRtl ? 'إضافة باقة حج جديدة' : '+ Add Hajj Package')
+                    : (isRtl ? 'إضافة برنامج عمرة جديد' : '+ Add Umrah Package')}
+                </span>
               </button>
             )}
           </div>
@@ -645,18 +667,18 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
           {/* TAB 1: Bookings Table */}
           {activeTab === 'bookings' && (
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
+              <table className={`w-full ${isRtl ? 'text-right' : 'text-left'} text-xs`}>
                 <thead>
                   <tr className="border-b border-slate-100 text-slate-400 font-bold">
-                    <th className="pb-3 px-3">رقم الحجز</th>
-                    <th className="pb-3 px-3">العميل والتواصل</th>
-                    <th className="pb-3 px-3">الرحلة المحجوزة</th>
-                    <th className="pb-3 px-3">الفندق / الباقة</th>
-                    <th className="pb-3 px-3">التاريخ & الأفراد</th>
-                    <th className="pb-3 px-3">كابلز / كوبون</th>
-                    <th className="pb-3 px-3">الإجمالي</th>
-                    <th className="pb-3 px-3">الحالة</th>
-                    <th className="pb-3 px-3 text-center">إجراءات</th>
+                    <th className="pb-3 px-3">{isRtl ? 'رقم الحجز' : 'Booking #'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'العميل والتواصل' : 'Customer & Contact'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'الرحلة المحجوزة' : 'Booked Trip'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'الفندق / الباقة' : 'Hotel / Package'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'التاريخ & الأفراد' : 'Date & Guests'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'كابلز / كوبون' : 'Couples / Coupon'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'الإجمالي' : 'Total'}</th>
+                    <th className="pb-3 px-3">{isRtl ? 'الحالة' : 'Status'}</th>
+                    <th className="pb-3 px-3 text-center">{isRtl ? 'إجراءات' : 'Actions'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -668,34 +690,36 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                         <div className="text-slate-500 font-mono text-[11px]">{b.customerPhone}</div>
                       </td>
                       <td className="py-3 px-3 font-semibold text-slate-800 max-w-xs truncate">
-                        {b.trip ? b.trip.title : '—'}
+                        {b.trip ? (translateTripTitle ? translateTripTitle(b.trip.title) : b.trip.title) : '—'}
                       </td>
                       <td className="py-3 px-3">
                         <span className="font-semibold text-blue-900 bg-blue-50 px-2 py-0.5 rounded text-[11px] block truncate max-w-xs">
-                          {b.selectedHotel || 'الفندق الأساسي'}
+                          {b.selectedHotel || (isRtl ? 'الفندق الأساسي' : 'Standard Hotel')}
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-bold text-slate-800">{b.peopleCount} أفراد</div>
+                        <div className="font-bold text-slate-800">
+                          {b.peopleCount} {isRtl ? 'أفراد' : 'Guests'}
+                        </div>
                         <div className="text-slate-400 text-[11px]">
-                          {b.travelDate ? new Date(b.travelDate).toLocaleDateString('ar-EG') : 'غير محدد'}
+                          {b.travelDate ? new Date(b.travelDate).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US') : (isRtl ? 'غير محدد' : 'Not set')}
                         </div>
                       </td>
                       <td className="py-3 px-3">
                         {b.isCouples && (
                           <span className="bg-rose-50 text-rose-600 font-bold px-1.5 py-0.5 rounded text-[10px] block mb-1">
-                            ❤️ كابلز (متزوجين)
+                            {isRtl ? '❤️ كابلز (متزوجين)' : '❤️ Married Couples'}
                           </span>
                         )}
                         {b.couponCode && (
                           <span className="bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded text-[10px] block">
-                            🏷️ {b.couponCode} (-{b.discountAmount}ج)
+                            🏷️ {b.couponCode} (-{b.discountAmount}{isRtl ? 'ج' : 'EGP'})
                           </span>
                         )}
                         {!b.isCouples && !b.couponCode && <span className="text-slate-400 text-[11px]">—</span>}
                       </td>
                       <td className="py-3 px-3 font-black text-slate-900">
-                        {b.totalPrice.toLocaleString()} ج.م
+                        {b.totalPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
                       </td>
                       <td className="py-3 px-3">
                         <span
@@ -707,7 +731,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {b.status === 'Confirmed' ? 'مؤكد' : b.status === 'Cancelled' ? 'ملغي' : 'قيد المراجعة'}
+                          {b.status === 'Confirmed' ? (isRtl ? 'مؤكد' : 'Confirmed') : b.status === 'Cancelled' ? (isRtl ? 'ملغي' : 'Cancelled') : (isRtl ? 'قيد المراجعة' : 'Pending Review')}
                         </span>
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -717,21 +741,23 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                               <button
                                 onClick={() => handleUpdateStatus(b.id, 'Confirmed')}
                                 className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg transition cursor-pointer"
-                                title="تأكيد الحجز"
+                                title={isRtl ? "تأكيد الحجز" : "Confirm"}
                               >
                                 <CheckCircle2 className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => handleUpdateStatus(b.id, 'Cancelled')}
                                 className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg transition cursor-pointer"
-                                title="إلغاء الحجز"
+                                title={isRtl ? "إلغاء الحجز" : "Cancel"}
                               >
                                 <XCircle className="w-4 h-4" />
                               </button>
                             </>
                           )}
                           {b.status === 'Confirmed' && (
-                            <span className="text-emerald-600 text-[11px] font-bold">تم التأكيد</span>
+                            <span className="text-emerald-600 text-[11px] font-bold">
+                              {isRtl ? 'تم التأكيد' : 'Confirmed'}
+                            </span>
                           )}
                         </div>
                       </td>
@@ -740,7 +766,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                   {bookings.length === 0 && (
                     <tr>
                       <td colSpan={9} className="text-center py-8 text-slate-400">
-                        لا توجد طلبات حجز مسجلة حتى الآن
+                        {isRtl ? 'لا توجد طلبات حجز مسجلة حتى الآن' : 'No booking requests recorded yet'}
                       </td>
                     </tr>
                   )}
@@ -773,23 +799,23 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                           alt={trip.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         />
-                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-slate-800 shadow">
-                          {trip.destination ? trip.destination.name : 'وجهة'}
+                        <div className={`absolute top-3 ${isRtl ? 'right-3' : 'left-3'} bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-slate-800 shadow`}>
+                          {trip.destination ? translateDestName(trip.destination.name) : (isRtl ? 'وجهة' : 'Destination')}
                         </div>
-                        <div className="absolute bottom-3 left-3 bg-[#0a3871] text-white px-2.5 py-1 rounded-lg text-xs font-black shadow">
-                          {trip.price.toLocaleString()} ج.م
+                        <div className={`absolute bottom-3 ${isRtl ? 'left-3' : 'right-3'} bg-[#0a3871] text-white px-2.5 py-1 rounded-lg text-xs font-black shadow`}>
+                          {trip.price.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
                         </div>
                       </div>
 
                       <div className="p-4 space-y-2">
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
                           <Clock3 className="w-3.5 h-3.5 text-amber-500" />
-                          <span>{trip.durationDays} أيام / {trip.durationNights} ليالي</span>
+                          <span>{trip.durationDays} {isRtl ? 'أيام' : 'Days'} / {trip.durationNights} {isRtl ? 'ليالي' : 'Nights'}</span>
                           <span>•</span>
-                          <span className="text-emerald-700 font-bold">{hotelsCount} فنادق متاحة</span>
+                          <span className="text-emerald-700 font-bold">{hotelsCount} {isRtl ? 'فنادق متاحة' : 'Hotels Available'}</span>
                         </div>
                         <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
-                          {trip.title}
+                          {translateTripTitle ? translateTripTitle(trip.title) : trip.title}
                         </h3>
                         <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                           {trip.shortDescription || trip.description}
@@ -803,12 +829,12 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                         className="flex-1 flex items-center justify-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-[#0a3871] py-2 rounded-xl text-xs font-bold transition cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
-                        <span>تعديل الفنادق والبرنامج</span>
+                        <span>{isRtl ? 'تعديل الفنادق والبرنامج' : 'Edit Hotels & Program'}</span>
                       </button>
                       <button
                         onClick={() => handleDeleteTrip(trip.id)}
                         className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer"
-                        title="حذف الرحلة"
+                        title={isRtl ? "حذف الرحلة" : "Delete Trip"}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -833,7 +859,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <span>🕋 برامج رحلات العمرة</span>
+                  <span>{isRtl ? '🕋 برامج رحلات العمرة' : '🕋 Umrah Programs'}</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] ${
                     religiousAdminTab === 'umrah' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
                   }`}>
@@ -850,7 +876,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <span>🕌 باقات رحلات الحج 1447هـ</span>
+                  <span>{isRtl ? '🕌 باقات رحلات الحج 1447هـ' : '🕌 Hajj 1447H Packages'}</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] ${
                     religiousAdminTab === 'hajj' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
                   }`}>
@@ -864,12 +890,12 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                 <div>
                   <h3 className="font-black text-amber-900 text-sm flex items-center gap-2">
                     <Moon className="w-4 h-4 text-amber-600" />
-                    <span>{religiousAdminTab === 'hajj' ? 'إدارة باقات وعروض الحج لموسم 1447هـ' : 'إدارة برامج وباقات رحلات العمرة'}</span>
+                    <span>{religiousAdminTab === 'hajj' ? (isRtl ? 'إدارة باقات وعروض الحج لموسم 1447هـ' : 'Manage Hajj Packages 1447H') : (isRtl ? 'إدارة برامج وباقات رحلات العمرة' : 'Manage Umrah Programs & Packages')}</span>
                   </h3>
                   <p className="text-slate-600 text-[11px] mt-0.5">
                     {religiousAdminTab === 'hajj'
-                      ? 'يمكنك هنا تعديل أسعار باقات الحج (ثنائي، ثلاثي، رباعي)، فنادق مكة والمدينة، مخيمات منى وعرفات، وطيران الحجاج.'
-                      : 'يمكنك هنا تحديد أسعار الغرف (ثنائية، ثلاثية، رباعية)، فنادق مكة المكرمة والمدينة المنورة، خطوط الطيران، وبوسترات العروض.'}
+                      ? (isRtl ? 'يمكنك هنا تعديل أسعار باقات الحج (ثنائي، ثلاثي، رباعي)، فنادق مكة والمدينة، مخيمات منى وعرفات، وطيران الحجاج.' : 'Edit Hajj packages rates, hotels in Makkah & Madinah, Mena & Arafat camps, and flights.')
+                      : (isRtl ? 'يمكنك هنا تحديد أسعار الغرف (ثنائية، ثلاثية، رباعية)، فنادق مكة المكرمة والمدينة المنورة، خطوط الطيران، وبوسترات العروض.' : 'Set room prices (double, triple, quad), Makkah & Madinah hotels, airlines, and promotional posters.')}
                   </p>
                 </div>
                 <button
@@ -878,7 +904,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                   className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{religiousAdminTab === 'hajj' ? 'إضافة باقة حج' : 'إضافة برنامج عمرة'}</span>
+                  <span>{religiousAdminTab === 'hajj' ? (isRtl ? 'إضافة باقة حج' : '+ Add Hajj Package') : (isRtl ? 'إضافة برنامج عمرة' : '+ Add Umrah Program')}</span>
                 </button>
               </div>
 
@@ -896,10 +922,10 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                           alt={pkg.title}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute top-3 right-3 bg-amber-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow">
-                          {pkg.badge || (religiousAdminTab === 'hajj' ? 'حج معتمد' : 'عمرة معتمدة')}
+                        <div className={`absolute top-3 ${isRtl ? 'right-3' : 'left-3'} bg-amber-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow`}>
+                          {pkg.badge || (religiousAdminTab === 'hajj' ? (isRtl ? 'حج معتمد' : 'Verified Hajj') : (isRtl ? 'عمرة معتمدة' : 'Verified Umrah'))}
                         </div>
-                        <div className="absolute bottom-3 left-3 bg-[#0a3871] text-white px-2.5 py-1 rounded-lg text-xs font-black shadow">
+                        <div className={`absolute bottom-3 ${isRtl ? 'left-3' : 'right-3'} bg-[#0a3871] text-white px-2.5 py-1 rounded-lg text-xs font-black shadow`}>
                           {pkg.durationText}
                         </div>
                       </div>
@@ -915,23 +941,23 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                         {/* Room rates summary */}
                         <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px]">
                           <div>
-                            <span className="text-slate-400 block font-semibold">ثنائي</span>
-                            <span className="font-black text-slate-800">{pkg.prices.double.toLocaleString()} ج</span>
+                            <span className="text-slate-400 block font-semibold">{isRtl ? 'ثنائي' : 'Double'}</span>
+                            <span className="font-black text-slate-800">{pkg.prices.double.toLocaleString()} {isRtl ? 'ج' : 'EGP'}</span>
                           </div>
                           <div>
-                            <span className="text-slate-400 block font-semibold">ثلاثي</span>
-                            <span className="font-black text-slate-800">{pkg.prices.triple.toLocaleString()} ج</span>
+                            <span className="text-slate-400 block font-semibold">{isRtl ? 'ثلاثي' : 'Triple'}</span>
+                            <span className="font-black text-slate-800">{pkg.prices.triple.toLocaleString()} {isRtl ? 'ج' : 'EGP'}</span>
                           </div>
                           <div className="bg-blue-50 rounded p-0.5">
-                            <span className="text-blue-600 block font-bold">رباعي</span>
-                            <span className="font-black text-blue-900">{pkg.prices.quad.toLocaleString()} ج</span>
+                            <span className="text-blue-600 block font-bold">{isRtl ? 'رباعي' : 'Quad'}</span>
+                            <span className="font-black text-blue-900">{pkg.prices.quad.toLocaleString()} {isRtl ? 'ج' : 'EGP'}</span>
                           </div>
                         </div>
 
                         {/* Hotels & Info */}
                         <div className="text-[11px] space-y-1 text-slate-600">
-                          <div><strong>مكة:</strong> {pkg.makkahHotel}</div>
-                          <div><strong>المدينة:</strong> {pkg.madinahHotel}</div>
+                          <div><strong>{isRtl ? 'مكة:' : 'Makkah:'}</strong> {pkg.makkahHotel}</div>
+                          <div><strong>{isRtl ? 'المدينة:' : 'Madinah:'}</strong> {pkg.madinahHotel}</div>
                           <div className="text-slate-500 text-[10px]">✈️ {pkg.airline}</div>
                         </div>
                       </div>
@@ -943,12 +969,12 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                         className="flex-1 flex items-center justify-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 py-2 rounded-xl text-xs font-bold transition cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
-                        <span>تعديل الأسعار والفنادق</span>
+                        <span>{isRtl ? 'تعديل الأسعار والفنادق' : 'Edit Prices & Hotels'}</span>
                       </button>
                       <button
                         onClick={() => handleDeleteUmrah(pkg.id)}
                         className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer"
-                        title="حذف هذه الباقة"
+                        title={isRtl ? "حذف هذه الباقة" : "Delete Package"}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

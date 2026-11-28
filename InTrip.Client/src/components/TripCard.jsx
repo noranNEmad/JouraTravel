@@ -3,7 +3,7 @@ import { Clock, MapPin, Users, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function TripCard({ trip, onSelectTrip }) {
-  const { isRtl, t, translateDestName } = useLanguage();
+  const { isRtl, t, translateDestName, translateTripTitle } = useLanguage();
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   const discountPercent = trip.originalPrice && trip.originalPrice > trip.price 
@@ -53,7 +53,7 @@ export default function TripCard({ trip, onSelectTrip }) {
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
           <h3 className="text-lg font-bold text-slate-900 group-hover:text-amber-600 transition line-clamp-1 mb-2">
-            {trip.title}
+            {translateTripTitle ? translateTripTitle(trip.title) : trip.title}
           </h3>
           <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">
             {trip.shortDescription || trip.description}

@@ -5,29 +5,49 @@ import {
   ExternalLink, Check, MapPin, Tag, HeartHandshake, Plane
 } from 'lucide-react';
 import { chatApi } from '../api';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }) {
+  const { isRtl, translateTripTitle } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [unreadCount, setUnreadCount] = useState(1);
   const [hasOpened, setHasOpened] = useState(false);
 
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome-1',
-      sender: 'bot',
-      text: 'أهلاً بك في جورا ترافيل (Joura Travel)! ✈️💙 أنا مساعدك الذكي لتخطيط وتنسيق عطلتك بأعلى مستوى من الراحة والرفاهية.\n\nكيف يمكنني مساعدتك اليوم؟',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      suggestions: [
-        '🏖️ عروض رحلات الشواطئ والسفاري',
-        '🕋 برامج وأسعار العمرة والحج',
-        '✈️ حجز الطيران والتأشيرات',
-        '🏷️ كوبونات الخصم المتاحة',
-        '📞 التواصل المباشر وخدمة العملاء'
-      ]
-    }
-  ]);
+  const getWelcomeMessage = () => ({
+    id: 'welcome-1',
+    sender: 'bot',
+    text: isRtl 
+      ? 'أهلاً بك في جورا ترافيل (Joura Travel)! ✈️💙 أنا مساعدك الذكي لتخطيط وتنسيق عطلتك بأعلى مستوى من الراحة والرفاهية.\n\nكيف يمكنني مساعدتك اليوم؟'
+      : 'Welcome to Joura Travel! ✈️💙 I am your AI assistant to help plan and coordinate your journey with comfort and luxury.\n\nHow can I help you today?',
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    suggestions: isRtl ? [
+      '🏖️ عروض رحلات الشواطئ والسفاري',
+      '🕋 برامج وأسعار العمرة والحج',
+      '✈️ حجز الطيران والتأشيرات',
+      '🏷️ كوبونات الخصم المتاحة',
+      '📞 التواصل المباشر وخدمة العملاء'
+    ] : [
+      '🏖️ Beach & Safari Trip Offers',
+      '🕋 Umrah & Hajj Packages',
+      '✈️ Flight & Visa Booking',
+      '🏷️ Available Discount Coupons',
+      '📞 Direct Customer Support'
+    ]
+  });
+
+  const [messages, setMessages] = useState([getWelcomeMessage()]);
+
+  // Update welcome message when language flips if only welcome message is present
+  useEffect(() => {
+    setMessages(prev => {
+      if (prev.length === 1 && prev[0].id === 'welcome-1') {
+        return [getWelcomeMessage()];
+      }
+      return prev;
+    });
+  }, [isRtl]);
 
   const messagesEndRef = useRef(null);
 
@@ -206,14 +226,18 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
         {!isOpen && !hasOpened && (
           <div 
             onClick={() => setIsOpen(true)}
-            className="absolute bottom-16 right-0 mb-2 w-56 bg-slate-950 text-white text-right p-3 rounded-2xl shadow-2xl border border-[#d4af37]/40 cursor-pointer animate-bounce select-none"
+            className={`absolute bottom-16 right-0 mb-2 w-56 bg-slate-950 text-white ${isRtl ? 'text-right' : 'text-left'} p-3 rounded-2xl shadow-2xl border border-[#d4af37]/40 cursor-pointer animate-bounce select-none`}
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-bold text-xs text-[#d4af37]">مساعد جورا الذكي 🤖</span>
+              <span className="font-bold text-xs text-[#d4af37]">
+                {isRtl ? 'مساعد جورا الذكي 🤖' : 'Joura AI Assistant 🤖'}
+              </span>
             </div>
             <p className="text-[11px] text-slate-300 leading-snug">
-              هل تبحث عن رحلة معينة أو تستفسر عن العمرة؟ اضغط للتحدث معي فوراً!
+              {isRtl 
+                ? 'هل تبحث عن رحلة معينة أو تستفسر عن العمرة؟ اضغط للتحدث معي فوراً!'
+                : 'Looking for a specific trip or inquiring about Umrah? Click to chat with me now!'}
             </p>
             <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-slate-950 border-r border-b border-[#d4af37]/40 rotate-45" />
           </div>
@@ -222,7 +246,7 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-[#071a33] via-[#0a2240] to-[#1877F2] text-white flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-[#d4af37] cursor-pointer group"
-          title="مساعد جورا الذكي للرحلات"
+          title={isRtl ? "مساعد جورا الذكي للرحلات" : "Joura AI Travel Assistant"}
         >
           {isOpen ? (
             <X className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
@@ -241,8 +265,8 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
       {/* Floating Chat Window */}
       {isOpen && (
         <div 
-          className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[420px] h-[580px] max-h-[85vh] bg-slate-950 rounded-3xl shadow-2xl border-2 border-[#d4af37]/50 flex flex-col overflow-hidden font-['Cairo',sans-serif] text-right animate-in fade-in slide-in-from-bottom-5 duration-200"
-          dir="rtl"
+          className={`fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[420px] h-[580px] max-h-[85vh] bg-slate-950 rounded-3xl shadow-2xl border-2 border-[#d4af37]/50 flex flex-col overflow-hidden font-['Cairo',sans-serif] ${isRtl ? 'text-right' : 'text-left'} animate-in fade-in slide-in-from-bottom-5 duration-200`}
+          dir={isRtl ? "rtl" : "ltr"}
         >
           {/* Header */}
           <div className="bg-gradient-to-r from-[#071a33] via-[#0a2240] to-[#071a33] p-4 text-white border-b border-[#d4af37]/30 flex items-center justify-between shrink-0">
@@ -253,12 +277,12 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
               </div>
               <div>
                 <h3 className="font-black text-sm text-white flex items-center gap-1.5">
-                  <span>مساعد جورا الذكي</span>
+                  <span>{isRtl ? 'مساعد جورا الذكي' : 'Joura AI Assistant'}</span>
                   <span className="text-[10px] bg-[#d4af37]/20 text-[#d4af37] px-1.5 py-0.5 rounded-md font-bold">AI</span>
                 </h3>
                 <span className="text-[10px] text-blue-200 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Joura Travel • جاهز للرد الفوري</span>
+                  <span>{isRtl ? 'Joura Travel • جاهز للرد الفوري' : 'Joura Travel • Online & Ready'}</span>
                 </span>
               </div>
             </div>
@@ -319,18 +343,20 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
                   {/* Optional Recommended Trips Mini Cards */}
                   {msg.recommendedTrips && msg.recommendedTrips.length > 0 && (
                     <div className="mt-3 space-y-2 pt-2 border-t border-slate-700">
-                      <span className="text-[10px] font-bold text-[#d4af37] block">رحلات مقترحة لك:</span>
+                      <span className="text-[10px] font-bold text-[#d4af37] block">
+                        {isRtl ? 'رحلات مقترحة لك:' : 'Recommended Trips:'}
+                      </span>
                       {msg.recommendedTrips.map((tripItem) => (
                         <div
                           key={tripItem.id}
-                          className="bg-slate-900/90 border border-slate-700 p-2 rounded-xl flex items-center justify-between gap-2 text-right"
+                          className={`bg-slate-900/90 border border-slate-700 p-2 rounded-xl flex items-center justify-between gap-2 ${isRtl ? 'text-right' : 'text-left'}`}
                         >
                           <div className="flex-1 min-w-0">
                             <h4 className="font-bold text-[11px] text-white truncate">
-                              {tripItem.title}
+                              {translateTripTitle ? translateTripTitle(tripItem.title) : tripItem.title}
                             </h4>
                             <span className="text-[10px] text-amber-400 font-bold block">
-                              {tripItem.price?.toLocaleString()} ج.م • {tripItem.durationDays} أيام
+                              {tripItem.price?.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'} • {tripItem.durationDays} {isRtl ? 'أيام' : 'Days'}
                             </span>
                           </div>
 
@@ -343,7 +369,7 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
                               }}
                               className="px-2.5 py-1 bg-[#d4af37] hover:bg-amber-400 text-slate-950 font-black text-[10px] rounded-lg transition shrink-0 cursor-pointer"
                             >
-                              عرض واحجز
+                              {isRtl ? 'عرض واحجز' : 'Book'}
                             </button>
                           )}
                         </div>
@@ -376,7 +402,9 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
             {/* Typing Indicator */}
             {isTyping && (
               <div className="flex items-center gap-2 bg-slate-800 text-slate-300 border border-slate-700 p-2.5 rounded-2xl rounded-bl-none w-28">
-                <span className="text-[10px] text-amber-400 font-bold">يكتب الآن</span>
+                <span className="text-[10px] text-amber-400 font-bold">
+                  {isRtl ? 'يكتب الآن' : 'Typing...'}
+                </span>
                 <div className="flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" />
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce [animation-delay:0.2s]" />
@@ -396,7 +424,7 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="اكتب استفسارك هنا (مثال: أسعار عمرة رجب)..."
+                placeholder={isRtl ? "اكتب استفسارك هنا (مثال: أسعار عمرة رجب)..." : "Type your question here (e.g. Umrah packages)..."}
                 className="flex-1 bg-transparent text-white text-xs px-2 focus:outline-none placeholder:text-slate-500"
               />
               <button
@@ -408,21 +436,21 @@ export default function ChatAiWidget({ onSelectTrip, trips = [], onNavigateTab }
                     ? 'bg-[#d4af37] hover:bg-amber-400 text-slate-950 shadow-md font-bold'
                     : 'bg-slate-800 text-slate-600 cursor-not-allowed'
                 }`}
-                title="إرسال"
+                title={isRtl ? "إرسال" : "Send"}
               >
-                <Send className="w-4 h-4 rotate-180" />
+                <Send className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
               </button>
             </div>
 
             <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500 px-1">
-              <span>مدعوم بالذكاء الاصطناعي • جورا ترافيل</span>
+              <span>{isRtl ? 'مدعوم بالذكاء الاصطناعي • جورا ترافيل' : 'AI Powered • Joura Travel'}</span>
               <a 
                 href="https://wa.me/201025924914" 
                 target="_blank" 
                 rel="noreferrer" 
                 className="text-[#1877F2] hover:underline flex items-center gap-0.5 font-bold"
               >
-                <span>واتساب 01025924914</span>
+                <span>WhatsApp 01025924914</span>
               </a>
             </div>
           </div>

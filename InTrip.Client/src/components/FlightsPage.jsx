@@ -637,7 +637,7 @@ tel:${phone}`;
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-slate-100">
         <div className="text-center mb-10">
           <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-            ليه تسافر مع جورا ترافيل ؟
+            {isRtl ? 'ليه تسافر مع جورا ترافيل ؟' : 'Why Travel with Joura Travel?'}
           </h2>
           <div className="flex justify-center items-center gap-1.5 mt-2">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-900"></span>
@@ -653,10 +653,12 @@ tel:${phone}`;
               <CreditCard className="w-7 h-7" />
             </div>
             <h3 className="font-black text-slate-800 text-sm">
-              عروض مميزة تناسب جميع الميزانيات
+              {isRtl ? 'عروض مميزة تناسب جميع الميزانيات' : 'Special Offers for Every Budget'}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              أسعار طيران وتأشيرات تنافسية بدون عمولات خفية، مع إمكانية التقسيط المريح لكافة الرحلات.
+              {isRtl 
+                ? 'أسعار طيران وتأشيرات تنافسية بدون عمولات خفية، مع إمكانية التقسيط المريح لكافة الرحلات.'
+                : 'Competitive flight and visa rates with no hidden fees, plus flexible installment plans for all trips.'}
             </p>
           </div>
 
@@ -665,10 +667,12 @@ tel:${phone}`;
               <Clock className="w-7 h-7" />
             </div>
             <h3 className="font-black text-slate-800 text-sm">
-              دعم على مدار الساعة لضمان راحتك
+              {isRtl ? 'دعم على مدار الساعة لضمان راحتك' : '24/7 Support for Your Peace of Mind'}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              فريق متواجد 24/7 لمتابعة حجزك وتأكيد التذاكر ومساعدتك في أي تعديل أو استفسار أثناء سفرك.
+              {isRtl
+                ? 'فريق متواجد 24/7 لمتابعة حجزك وتأكيد التذاكر ومساعدتك في أي تعديل أو استفسار أثناء سفرك.'
+                : 'Dedicated 24/7 support team to track bookings, confirm tickets, and assist with any travel changes.'}
             </p>
           </div>
 
@@ -677,10 +681,12 @@ tel:${phone}`;
               <Users className="w-7 h-7" />
             </div>
             <h3 className="font-black text-slate-800 text-sm">
-              فريق ذو خبرة لمساعدتك في كل خطوة من رحلتك
+              {isRtl ? 'فريق ذو خبرة لمساعدتك في كل خطوة من رحلتك' : 'Expert Team Guiding Every Step'}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              خبراء في شروط وإجراءات السفارات والتأشيرات الدولية لتفادي أي رفض وضمان قبول ملفك.
+              {isRtl
+                ? 'خبراء في شروط وإجراءات السفارات والتأشيرات الدولية لتفادي أي رفض وضمان قبول ملفك.'
+                : 'Experts in international embassy procedures and visa applications to avoid rejection and ensure approval.'}
             </p>
           </div>
 

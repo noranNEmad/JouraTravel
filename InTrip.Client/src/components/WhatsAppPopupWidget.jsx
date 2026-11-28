@@ -3,6 +3,7 @@ import {
   X, Send, Phone, MessageSquare, CheckCheck, 
   ExternalLink, Plane, Compass, HeartHandshake, Sparkles 
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export function WhatsAppIcon({ className = "w-6 h-6" }) {
   return (
@@ -17,6 +18,7 @@ export function WhatsAppIcon({ className = "w-6 h-6" }) {
 }
 
 export default function WhatsAppPopupWidget() {
+  const { isRtl } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [customMessage, setCustomMessage] = useState('');
   const [hasDismissedTooltip, setHasDismissedTooltip] = useState(false);
@@ -26,29 +28,40 @@ export default function WhatsAppPopupWidget() {
 
   const quickOptions = [
     {
-      title: '✈️ استفسار عن رحلات الطيران والتأشيرات',
-      desc: 'حجز تذاكر واستخراج تأشيرات سياحية وتجارية',
-      message: 'مرحباً جورا ترافيل، أود الاستفسار عن حجز تذاكر طيران واستخراج تأشيرة سفر.'
+      title: isRtl ? '✈️ استفسار عن رحلات الطيران والتأشيرات' : '✈️ Flight & Visa Inquiries',
+      desc: isRtl ? 'حجز تذاكر واستخراج تأشيرات سياحية وتجارية' : 'Flight bookings & tourist or commercial visas',
+      message: isRtl 
+        ? 'مرحباً جورا ترافيل، أود الاستفسار عن حجز تذاكر طيران واستخراج تأشيرة سفر.'
+        : 'Hello Joura Travel, I would like to inquire about flight bookings and travel visas.'
     },
     {
-      title: '🕋 تفاصيل برامج العمرة والحج',
-      desc: 'باقات 4 و 5 نجوم مع الطيران المباشر والإشراف الديني',
-      message: 'السلام عليكم جورا ترافيل، أود الاستفسار عن مواعيد وأسعار برامج العمرة والحج المتاحة.'
+      title: isRtl ? '🕋 تفاصيل برامج العمرة والحج' : '🕋 Umrah & Hajj Packages',
+      desc: isRtl ? 'باقات 4 و 5 نجوم مع الطيران المباشر والإشراف الديني' : '4 & 5-Star packages with direct flights and religious guides',
+      message: isRtl
+        ? 'السلام عليكم جورا ترافيل، أود الاستفسار عن مواعيد وأسعار برامج العمرة والحج المتاحة.'
+        : 'Peace be upon you Joura Travel, I would like to inquire about available Umrah & Hajj packages and dates.'
     },
     {
-      title: '🏖️ حجز رحلات الشواطئ والسياحة الداخلية',
-      desc: 'شرم الشيخ، دهب، سيوة، الغردقة، والأقصر وأسوان',
-      message: 'أهلاً جورا ترافيل، أود معرفة عروض رحلات الشواطئ والسياحة الداخلية المتاحة حالياً.'
+      title: isRtl ? '🏖️ حجز رحلات الشواطئ والسياحة الداخلية' : '🏖️ Beach & Domestic Trips',
+      desc: isRtl ? 'شرم الشيخ، دهب، سيوة، الغردقة، والأقصر وأسوان' : 'Sharm, Dahab, Siwa, Hurghada, Luxor & Aswan',
+      message: isRtl
+        ? 'أهلاً جورا ترافيل، أود معرفة عروض رحلات الشواطئ والسياحة الداخلية المتاحة حالياً.'
+        : 'Hello Joura Travel, I would like to check current offers for domestic and beach trips.'
     },
     {
-      title: '💬 التحدث مباشرة مع مسؤول الحجوزات',
-      desc: 'رد فوري على كافة الاستفسارات وتفاصيل الدفع',
-      message: 'مرحباً، أود التواصل المباشر مع مسؤول خدمة العملاء بخصوص حجز رحلة.'
+      title: isRtl ? '💬 التحدث مباشرة مع مسؤول الحجوزات' : '💬 Speak Directly with Reservation Agent',
+      desc: isRtl ? 'رد فوري على كافة الاستفسارات وتفاصيل الدفع' : 'Instant response for all booking and payment questions',
+      message: isRtl
+        ? 'مرحباً، أود التواصل المباشر مع مسؤول خدمة العملاء بخصوص حجز رحلة.'
+        : 'Hello, I would like to chat directly with customer support regarding a trip reservation.'
     }
   ];
 
   const handleOpenWhatsApp = (text) => {
-    const messageToSend = text || customMessage || 'مرحباً جورا ترافيل، أود الاستفسار عن تفاصيل عروض الرحلات';
+    const defaultMsg = isRtl 
+      ? 'مرحباً جورا ترافيل، أود الاستفسار عن تفاصيل عروض الرحلات'
+      : 'Hello Joura Travel, I would like to inquire about your trip offers';
+    const messageToSend = text || customMessage || defaultMsg;
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageToSend)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -72,12 +85,14 @@ export default function WhatsAppPopupWidget() {
               setIsOpen(true);
               setHasDismissedTooltip(true);
             }}
-            className="absolute bottom-16 left-0 mb-2 w-56 bg-white text-slate-900 text-right p-3 rounded-2xl shadow-2xl border border-emerald-500/30 cursor-pointer animate-bounce select-none transition group"
+            className={`absolute bottom-16 left-0 mb-2 w-56 bg-white text-slate-900 ${isRtl ? 'text-right' : 'text-left'} p-3 rounded-2xl shadow-2xl border border-emerald-500/30 cursor-pointer animate-bounce select-none transition group`}
           >
             <div className="flex items-center justify-between gap-1 mb-1">
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-bold text-xs text-emerald-700">واتساب جورا ترافيل 💬</span>
+                <span className="font-bold text-xs text-emerald-700">
+                  {isRtl ? 'واتساب جورا ترافيل 💬' : 'Joura Travel WhatsApp 💬'}
+                </span>
               </div>
               <button 
                 type="button" 
@@ -86,13 +101,13 @@ export default function WhatsAppPopupWidget() {
                   setHasDismissedTooltip(true);
                 }}
                 className="text-slate-400 hover:text-slate-600 p-0.5 rounded-full"
-                title="إغلاق"
+                title={isRtl ? "إغلاق" : "Close"}
               >
                 <X className="w-3 h-3" />
               </button>
             </div>
             <p className="text-[11px] text-slate-600 leading-snug">
-              تواصل معنا مباشرة عبر واتساب لحجز رحلتك أو الاستفسار السريع!
+              {isRtl ? 'تواصل معنا مباشرة عبر واتساب لحجز رحلتك أو الاستفسار السريع!' : 'Chat directly with us on WhatsApp to book your trip or inquire instantly!'}
             </p>
             <div className="absolute -bottom-1.5 left-6 w-3 h-3 bg-white border-l border-b border-emerald-500/30 rotate-[-45deg]" />
           </div>
@@ -105,8 +120,8 @@ export default function WhatsAppPopupWidget() {
             setHasDismissedTooltip(true);
           }}
           className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-white cursor-pointer group"
-          title="تواصل معنا عبر واتساب"
-          aria-label="تواصل معنا عبر واتساب"
+          title={isRtl ? "تواصل معنا عبر واتساب" : "Contact us on WhatsApp"}
+          aria-label={isRtl ? "تواصل معنا عبر واتساب" : "Contact us on WhatsApp"}
         >
           {isOpen ? (
             <X className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
@@ -125,8 +140,8 @@ export default function WhatsAppPopupWidget() {
       {/* WhatsApp Popup Card */}
       {isOpen && (
         <div 
-          className="fixed bottom-24 left-4 sm:left-6 z-50 w-[calc(100vw-32px)] sm:w-[380px] max-h-[85vh] bg-slate-900 rounded-3xl shadow-2xl border border-emerald-500/40 flex flex-col overflow-hidden font-['Cairo',sans-serif] text-right animate-in fade-in slide-in-from-bottom-5 duration-200"
-          dir="rtl"
+          className={`fixed bottom-24 left-4 sm:left-6 z-50 w-[calc(100vw-32px)] sm:w-[380px] max-h-[85vh] bg-slate-900 rounded-3xl shadow-2xl border border-emerald-500/40 flex flex-col overflow-hidden font-['Cairo',sans-serif] ${isRtl ? 'text-right' : 'text-left'} animate-in fade-in slide-in-from-bottom-5 duration-200`}
+          dir={isRtl ? "rtl" : "ltr"}
         >
           {/* Header */}
           <div className="bg-gradient-to-r from-[#075E54] via-[#128C7E] to-[#25D366] p-4 text-white flex items-center justify-between shrink-0 shadow-md">
@@ -137,11 +152,11 @@ export default function WhatsAppPopupWidget() {
               </div>
               <div>
                 <h3 className="font-black text-sm text-white flex items-center gap-1.5">
-                  <span>Joura Travel - خدمة العملاء</span>
+                  <span>Joura Travel - {isRtl ? 'خدمة العملاء' : 'Customer Support'}</span>
                 </h3>
                 <div className="flex items-center gap-1 text-[11px] text-emerald-100">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                  <span>متواجدون الآن للرد الفوري • {displayPhone}</span>
+                  <span>{isRtl ? 'متواجدون الآن للرد الفوري' : 'Online now for instant reply'} • {displayPhone}</span>
                 </div>
               </div>
             </div>
@@ -149,7 +164,7 @@ export default function WhatsAppPopupWidget() {
             <button
               onClick={() => setIsOpen(false)}
               className="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 text-white flex items-center justify-center transition cursor-pointer"
-              title="إغلاق"
+              title={isRtl ? "إغلاق" : "Close"}
             >
               <X className="w-4 h-4" />
             </button>
@@ -160,18 +175,20 @@ export default function WhatsAppPopupWidget() {
             {/* Timestamp Badge */}
             <div className="flex justify-center">
               <span className="text-[10px] bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full border border-slate-700">
-                محادثة واتساب مباشرة
+                {isRtl ? 'محادثة واتساب مباشرة' : 'Direct WhatsApp Chat'}
               </span>
             </div>
 
             {/* Official Greeting Bubble */}
             <div className="bg-[#1f2c34] text-slate-100 p-3.5 rounded-2xl rounded-tr-none border border-white/5 text-xs shadow leading-relaxed">
               <div className="flex items-center justify-between mb-1.5 text-emerald-400 font-bold text-[11px]">
-                <span>فريق جورا ترافيل Joura Travel</span>
-                <span className="text-[10px] text-slate-400">الآن</span>
+                <span>{isRtl ? 'فريق جورا ترافيل Joura Travel' : 'Joura Travel Support Team'}</span>
+                <span className="text-[10px] text-slate-400">{isRtl ? 'الآن' : 'Now'}</span>
               </div>
               <p className="text-slate-200">
-                أهلاً بك! 👋 يسعدنا تواصلك معنا مباشرة عبر واتساب. اختر موضوع استفسارك من الخيارات السريعة أدناه أو اكتب رسالتك مباشرة لبدء المحادثة:
+                {isRtl 
+                  ? 'أهلاً بك! 👋 يسعدنا تواصلك معنا مباشرة عبر واتساب. اختر موضوع استفسارك من الخيارات السريعة أدناه أو اكتب رسالتك مباشرة لبدء المحادثة:' 
+                  : 'Welcome! 👋 We are delighted to assist you on WhatsApp. Choose a quick option below or type your inquiry to start chatting:'}
               </p>
               <div className="mt-2 flex items-center justify-end text-emerald-400">
                 <CheckCheck className="w-3.5 h-3.5" />
@@ -181,14 +198,14 @@ export default function WhatsAppPopupWidget() {
             {/* Fast Quick Select Options */}
             <div className="space-y-2 pt-1">
               <span className="text-[11px] text-slate-400 font-bold block px-1">
-                استفسارات سريعة ومباشرة:
+                {isRtl ? 'استفسارات سريعة ومباشرة:' : 'Quick Inquiries:'}
               </span>
               {quickOptions.map((opt, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleOpenWhatsApp(opt.message)}
-                  className="w-full text-right p-2.5 rounded-xl bg-slate-800/80 hover:bg-[#128C7E]/30 border border-slate-700 hover:border-emerald-500/50 transition cursor-pointer group flex items-start gap-2.5"
+                  className={`w-full ${isRtl ? 'text-right' : 'text-left'} p-2.5 rounded-xl bg-slate-800/80 hover:bg-[#128C7E]/30 border border-slate-700 hover:border-emerald-500/50 transition cursor-pointer group flex items-start gap-2.5`}
                 >
                   <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-emerald-500 group-hover:text-white transition">
                     <WhatsAppIcon className="w-3.5 h-3.5" />
@@ -214,15 +231,15 @@ export default function WhatsAppPopupWidget() {
                 type="text"
                 value={customMessage}
                 onChange={(e) => setCustomMessage(e.target.value)}
-                placeholder="اكتب استفسارك هنا لبدء المحادثة..."
+                placeholder={isRtl ? "اكتب استفسارك هنا لبدء المحادثة..." : "Type your inquiry here to start..."}
                 className="flex-1 bg-[#111b21] text-white text-xs px-3 py-2.5 rounded-xl border border-slate-700 focus:border-emerald-500 focus:outline-none placeholder:text-slate-500"
               />
               <button
                 type="submit"
                 className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold p-2.5 rounded-xl flex items-center justify-center transition cursor-pointer shadow hover:scale-105 active:scale-95 shrink-0"
-                title="إرسال إلى واتساب"
+                title={isRtl ? "إرسال إلى واتساب" : "Send to WhatsApp"}
               >
-                <Send className="w-4 h-4 rotate-180" />
+                <Send className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
               </button>
             </form>
 
@@ -232,14 +249,14 @@ export default function WhatsAppPopupWidget() {
                 className="hover:text-emerald-400 flex items-center gap-1 transition"
               >
                 <Phone className="w-3 h-3 text-emerald-400" />
-                <span>اتصال: {displayPhone}</span>
+                <span>{isRtl ? 'اتصال:' : 'Call:'} {displayPhone}</span>
               </a>
               <button
                 type="button"
                 onClick={() => handleOpenWhatsApp()}
                 className="text-emerald-400 hover:underline font-bold flex items-center gap-1"
               >
-                <span>فتح واتساب الآن</span>
+                <span>{isRtl ? 'فتح واتساب الآن' : 'Open WhatsApp Now'}</span>
                 <ExternalLink className="w-3 h-3" />
               </button>
             </div>
