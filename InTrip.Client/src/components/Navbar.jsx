@@ -41,8 +41,8 @@ export default function Navbar({
   return (
     <header className="sticky top-0 z-40 bg-[#0a2240] shadow-xl text-white font-['Cairo',sans-serif]">
       {/* Top micro announcement bar */}
-      <div className="bg-[#071a33] text-slate-300 text-[11px] py-1.5 px-4 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
+      <div className="bg-[#071a33] text-slate-300 text-[11px] py-1.5 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-[1440px] mx-auto flex justify-between items-center">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-[#d4af37] font-semibold">
               <Compass className="w-3.5 h-3.5" /> {t('topAnnouncement')}
@@ -53,6 +53,7 @@ export default function Navbar({
               <span dir="ltr" className="font-mono text-[#d4af37] tracking-wider font-extrabold">+20 10 25924914</span>
             </a>
           </div>
+
           <div className="flex items-center gap-4">
             <a 
               href="https://wa.me/201025924914" 
@@ -65,9 +66,11 @@ export default function Navbar({
               <span dir="ltr" className="font-mono tracking-wider font-extrabold">01025924914</span>
             </a>
 
+            <span className="text-white/20">|</span>
+
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1 text-[11px] text-amber-300 hover:text-amber-200 font-bold transition cursor-pointer bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded-full"
+              className="flex items-center gap-1.5 text-[11px] text-amber-300 hover:text-amber-200 font-bold transition cursor-pointer bg-white/10 hover:bg-white/20 px-2.5 py-0.5 rounded-full border border-amber-300/30"
               title={lang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
             >
               <Globe className="w-3 h-3" />
@@ -78,7 +81,7 @@ export default function Navbar({
       </div>
 
       {/* Main Navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
         
         {/* Brand Logo & Navigation Links */}
         <div className="flex items-center gap-4 lg:gap-6 xl:gap-8">
@@ -103,8 +106,8 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Navigation Links with Dropdowns matching the screenshot */}
-          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[13px] xl:text-sm font-bold whitespace-nowrap">
+          {/* Navigation Links with Dropdowns */}
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-[13px] xl:text-sm font-bold whitespace-nowrap">
             
             {/* 1. الرئيسية */}
             <button
@@ -272,21 +275,11 @@ export default function Navbar({
 
         </div>
 
-        {/* Left side: Auth & Language Switcher & Profile (RTL layout) */}
-        <div className="flex items-center gap-3">
+        {/* Left side: User Controls & Language Toggle */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           
-          {/* Language Toggle Button in main navbar */}
-          <button
-            onClick={toggleLanguage}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition cursor-pointer shrink-0 shadow-sm"
-            title={lang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
-          >
-            <Globe className="w-3.5 h-3.5 text-amber-400" />
-            <span className="font-extrabold">{lang === 'ar' ? 'English' : 'العربية'}</span>
-          </button>
-
           {user ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               {user.role === 'Admin' ? (
                 <button
                   onClick={onOpenAdmin}
@@ -343,6 +336,19 @@ export default function Navbar({
               </button>
             </div>
           )}
+
+          {/* Clean Vertical Divider */}
+          <div className="h-6 w-px bg-white/20 mx-0.5 hidden sm:block" />
+
+          {/* Language Toggle Button at outermost edge */}
+          <button
+            onClick={toggleLanguage}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition cursor-pointer shrink-0 shadow-sm"
+            title={lang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
+          >
+            <Globe className="w-3.5 h-3.5 text-amber-400" />
+            <span className="font-extrabold">{lang === 'ar' ? 'EN' : 'عربي'}</span>
+          </button>
         </div>
 
       </div>
