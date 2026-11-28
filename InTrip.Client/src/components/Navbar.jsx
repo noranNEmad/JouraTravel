@@ -11,6 +11,7 @@ import {
   Phone,
   Compass,
   Globe,
+  Mail,
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -68,6 +69,14 @@ export default function Navbar({
               >
                 +20 10 25924914
               </span>
+            </a>
+            <span className="hidden lg:inline text-white/30">|</span>
+            <a
+              href="mailto:jouratours@gmail.com"
+              className="hidden lg:inline-flex items-center gap-1.5 hover:text-[#d4af37] transition font-bold text-slate-300"
+            >
+              <Mail className="w-3 h-3 text-[#d4af37]" />
+              <span dir="ltr">jouratours@gmail.com</span>
             </a>
           </div>
 

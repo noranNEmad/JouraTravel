@@ -24,93 +24,157 @@ const DEFAULT_ENTERTAINMENT_VIDEOS = [
     instagramUrl: 'https://www.instagram.com/joura_travel/'
   },
   {
-    id: 'vid-1',
-    title: 'رحلة اليخت وسنوركلينج رأس محمد',
+    id: 'vid-fb-1656241195473610',
+    title: 'سحر وجمال دهب ومغامرات البلو هول والكانيون 🌊⛺',
     category: 'marine',
-    destination: 'شرم الشيخ - البحر الأحمر',
-    duration: '1:15',
-    likes: '1.4k',
-    views: '12.8k',
-    description: 'أجمل جولة بحرية في شرم الشيخ، سباحة وسنوركلينج بين أندر الشعاب المرجانية والأسماك الملونة مع وجبة غداء فاخرة على ظهر اليخت.',
-    poster: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
-    localVideoUrl: '/videos/reel-3482226018615376.mp4',
-    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3482226018615376%2F&show_text=false&width=267',
-    facebookPostUrl: 'https://www.facebook.com/profile.php?id=61591247588071',
-    instagramUrl: 'https://www.instagram.com/joura_travel/'
-  },
-  {
-    id: 'vid-2',
-    title: 'سفاري البيتش باجي وسهرة وادي جني والعشاء البدوي',
-    category: 'safari',
     destination: 'دهب - جنوب سيناء',
-    duration: '0:58',
-    likes: '2.1k',
-    views: '18.4k',
-    description: 'إثارة لا توصف في دروب جبال سيناء بالبيتش باجي وقت الغروب، تليها سهرة بدوية مع الشاي على الفحم والمشويات تحت أضواء النجوم.',
-    poster: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
-    localVideoUrl: '/videos/reel-3482226018615376.mp4',
-    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3482226018615376%2F&show_text=false&width=267',
-    facebookPostUrl: 'https://www.facebook.com/profile.php?id=61591247588071',
-    instagramUrl: 'https://www.instagram.com/joura_travel/'
-  },
-  {
-    id: 'vid-3',
-    title: 'مغامرة الغطس الحر في البلو هول',
-    category: 'marine',
-    destination: 'دهب - Blue Hole',
-    duration: '1:42',
-    likes: '3.6k',
-    views: '26.9k',
-    description: 'أعظم موقع غوص وسنوركلينج في العالم، مياه كريستالية وعمق مذهل يجمع عشاق المغامرة من كل أنحاء الأرض مع مشرفين ومحترفين معتمدين.',
+    duration: '1:15',
+    likes: '4.5k',
+    views: '41.3k',
+    description: 'رحلة دهب الأسطورية: غطس وسنوركلينج في البلو هول وتخييم بدوي أصيل وأجواء لا تُنسى مع جورا ترافيل.',
     poster: 'https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=800&q=80',
-    localVideoUrl: '/videos/reel-3482226018615376.mp4',
-    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3482226018615376%2F&show_text=false&width=267',
-    facebookPostUrl: 'https://www.facebook.com/profile.php?id=61591247588071',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1656241195473610%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/1656241195473610',
     instagramUrl: 'https://www.instagram.com/joura_travel/'
   },
   {
-    id: 'vid-4',
-    title: 'سحر بحيرات الملح وسفاري بحر الرمال العظيم',
+    id: 'vid-fb-2247571229328874',
+    title: 'دهب روقان وفصلان وسهرة وادي جني والعشاء البدوي 🌌🔥',
     category: 'safari',
-    destination: 'واحة سيوة - الصحراء الغربية',
-    duration: '1:30',
-    likes: '4.2k',
-    views: '34.1k',
-    description: 'تجربة الطفو الخيالية في بحيرات الملح الفيروزية، تزلج الرمال (Sandboarding)، والمبيت في أحضان واحة النخيل وعيون المياه الكبريتية.',
-    poster: 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=800&q=80',
-    localVideoUrl: '/videos/reel-3482226018615376.mp4',
-    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3482226018615376%2F&show_text=false&width=267',
-    facebookPostUrl: 'https://www.facebook.com/profile.php?id=61591247588071',
+    destination: 'دهب - وادي جني والثري بولز',
+    duration: '1:02',
+    likes: '3.9k',
+    views: '35.7k',
+    description: 'عيش إحساس دهب الحقيقي بين الجبال والنجوم، بيتش باجي وشاي على الفحم مع الصحاب.',
+    poster: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2247571229328874%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/2247571229328874',
     instagramUrl: 'https://www.instagram.com/joura_travel/'
   },
   {
-    id: 'vid-5',
-    title: 'عروض الدولفين والألعاب المائية أكوا بارك',
-    category: 'family',
-    destination: 'شرم الشيخ - خليج نعمة',
-    duration: '1:05',
-    likes: '1.8k',
-    views: '15.2k',
-    description: 'أجواء عائلية ممتعة مع عروض الدلافين الذكية والسباحة معها، وأكبر ألعاب مائية في شرم الشيخ لجميع الأعمار.',
+    id: 'vid-fb-1315041285019237',
+    title: 'أجمل رحلات شرم الشيخ: يخت ورأس محمد والغطس ⛵🐠',
+    category: 'marine',
+    destination: 'شرم الشيخ - خليج نعمة ورأس محمد',
+    duration: '1:20',
+    likes: '4.8k',
+    views: '43.1k',
+    description: 'أقوى عروض شرم الشيخ مع جورا ترافيل: رحلات بحرية فاخرة وسنوركلينج بين أندر الشعاب المرجانية والأسماك.',
+    poster: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1315041285019237%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/1315041285019237',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-1632233605262167',
+    title: 'أجواء ومغامرات رحلات جورا ترافيل الحية 🌊✨',
+    category: 'featured',
+    destination: 'Joura Travel Adventures',
+    duration: '0:52',
+    likes: '3.8k',
+    views: '31.2k',
+    description: 'لقطات حصرية وأجواء ترفيهية مليئة بالطاقة والحيوية مع مسافري جورا ترافيل.',
     poster: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-    localVideoUrl: '/videos/reel-3482226018615376.mp4',
-    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3482226018615376%2F&show_text=false&width=267',
-    facebookPostUrl: 'https://www.facebook.com/profile.php?id=61591247588071',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1632233605262167%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/1632233605262167',
     instagramUrl: 'https://www.instagram.com/joura_travel/'
   },
   {
-    id: 'vid-6',
-    title: 'أجواء نايل كروز الفاخرة وسحر الغروب بين الأقصر وأسوان',
+    id: 'vid-fb-2318689942031406',
+    title: 'سهرة استثنائية وأوقات لا تُنسى في رحلاتنا 🎶💃',
     category: 'family',
-    destination: 'نهر النيل - الأقصر وأسوان',
-    duration: '2:10',
+    destination: 'سهرات وأجواء ترفيهية',
+    duration: '1:04',
     likes: '2.9k',
-    views: '22.0k',
-    description: 'إبحار ملكي في هدوء النيل الخالد، زيارة معبد فيلة ووادي الملوك والكرنك، وحفلات الجلابية وسهرات العشاء الفلكلورية.',
+    views: '24.5k',
+    description: 'أجواء مرحة وذكريات تدوم في سهرات واحتفالات رحلات جورا ترافيل.',
+    poster: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2318689942031406%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/2318689942031406',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-2641494042974826',
+    title: 'جمال الطبيعة وسحر البحر في مغامراتنا البحرية ⛵🐬',
+    category: 'marine',
+    destination: 'رحلات بحرية وشواطئ',
+    duration: '0:48',
+    likes: '4.1k',
+    views: '38.0k',
+    description: 'استكشف مياه البحر الصافية والشعاب المرجانية وأجمل الشواطئ مع جورا ترافيل.',
+    poster: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2641494042974826%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/2641494042974826',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-1821162239242153',
+    title: 'انطلاق وحماس في قلب الصحراء وسفاري البيتش باجي 🚙🏜️',
+    category: 'safari',
+    destination: 'سفاري ومغامرات صحراوية',
+    duration: '0:59',
+    likes: '3.3k',
+    views: '27.8k',
+    description: 'أقوى جولات السفاري والبيتش باجي وسط الجبال والوديان الطبيعية وقت الغروب.',
+    poster: 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1821162239242153%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/1821162239242153',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-2474984979578776',
+    title: 'أحلى اللحظات والضحكات مع مسافرينا في كل رحلة 📸',
+    category: 'family',
+    destination: 'أجواء عائلية وترفيهية',
+    duration: '1:10',
+    likes: '2.7k',
+    views: '21.4k',
+    description: 'كل رحلة مع جورا ترافيل قصة فرح وذكريات جديدة مع العائلة والأصدقاء.',
+    poster: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2474984979578776%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/2474984979578776',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-4446892835584848',
+    title: 'روعة الإطلالات والأنشطة في أجمل فنادق ومنتجعات مصر 🌴🏨',
+    category: 'featured',
+    destination: 'فنادق ومنتجعات راقية',
+    duration: '0:42',
+    likes: '5.0k',
+    views: '44.6k',
+    description: 'استمتع بأفخم الإقامات الفندقية مع باقات جورا ترافيل المتكاملة وخدمة 5 نجوم.',
+    poster: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F4446892835584848%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/4446892835584848',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-2057610528461810',
+    title: 'طاقة إيجابية وضحك وتحديات في مسابقات رحلاتنا 🎯🥳',
+    category: 'family',
+    destination: 'أنشطة وتحديات جماعية',
+    duration: '0:55',
+    likes: '3.1k',
+    views: '25.9k',
+    description: 'برامجنا ليست مجرد سفر.. إنها تجربة حياة واستمتاع ومسابقات وجوائز في كل فوج.',
     poster: 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=800&q=80',
-    localVideoUrl: '/videos/reel-3482226018615376.mp4',
-    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3482226018615376%2F&show_text=false&width=267',
-    facebookPostUrl: 'https://www.facebook.com/profile.php?id=61591247588071',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2057610528461810%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/2057610528461810',
+    instagramUrl: 'https://www.instagram.com/joura_travel/'
+  },
+  {
+    id: 'vid-fb-1527206552420956',
+    title: 'لحظات الغروب الساحرة على شواطئ البحر الأحمر 🌅🏖️',
+    category: 'marine',
+    destination: 'البحر الأحمر - سواحل سيناء',
+    duration: '0:50',
+    likes: '3.7k',
+    views: '32.1k',
+    description: 'أجمل أوقات الغروب والهدوء ونسيم البحر وإطلالات الشاطئ الرائعة مع جورا ترافيل.',
+    poster: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+    videoEmbedUrl: 'https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1527206552420956%2F&show_text=false&width=267',
+    facebookPostUrl: 'https://www.facebook.com/reel/1527206552420956',
     instagramUrl: 'https://www.instagram.com/joura_travel/'
   }
 ];
@@ -122,7 +186,7 @@ export default function EntertainmentVideosSection({
   const { isRtl, t } = useLanguage();
   const [videos, setVideos] = useState(() => {
     try {
-      const saved = localStorage.getItem('joura_entertainment_videos_v5');
+      const saved = localStorage.getItem('joura_entertainment_videos_v6');
       return saved ? JSON.parse(saved) : DEFAULT_ENTERTAINMENT_VIDEOS;
     } catch {
       return DEFAULT_ENTERTAINMENT_VIDEOS;
@@ -426,9 +490,9 @@ export default function EntertainmentVideosSection({
 
             {/* Video Player Container (True 9:16 Vertical Reel, Full View Without Any Cropping) */}
             <div className="relative aspect-9/16 max-h-[66vh] bg-black flex items-center justify-center overflow-hidden shrink-0">
-              {selectedVideo.localVideoUrl || !selectedVideo.videoEmbedUrl ? (
+              {selectedVideo.localVideoUrl ? (
                 <video
-                  src={selectedVideo.localVideoUrl || '/videos/reel-3482226018615376.mp4'}
+                  src={selectedVideo.localVideoUrl}
                   poster={selectedVideo.poster}
                   controls
                   autoPlay
@@ -436,7 +500,7 @@ export default function EntertainmentVideosSection({
                   loop
                   className="w-full h-full object-contain bg-black"
                 />
-              ) : (
+              ) : selectedVideo.videoEmbedUrl ? (
                 <iframe
                   src={selectedVideo.videoEmbedUrl}
                   title={selectedVideo.title}
@@ -446,6 +510,11 @@ export default function EntertainmentVideosSection({
                   frameBorder="0"
                   className="w-full h-full border-0 object-contain"
                 />
+              ) : (
+                <div className="text-center p-6 text-white">
+                  <Play className="w-12 h-12 mx-auto text-amber-400 mb-2" />
+                  <p className="text-xs">{selectedVideo.title}</p>
+                </div>
               )}
             </div>
 

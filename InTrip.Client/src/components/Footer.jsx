@@ -70,13 +70,13 @@ export default function Footer({
               </a>
 
               <a 
-                href="mailto:info@joura-travel.com" 
+                href="mailto:jouratours@gmail.com" 
                 className="flex items-center gap-2.5 hover:text-[#d4af37] transition"
               >
                 <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#d4af37]">
                   <Mail className="w-3.5 h-3.5" />
                 </div>
-                <span dir="ltr" className="font-bold">info@joura-travel.com</span>
+                <span dir="ltr" className="font-bold">jouratours@gmail.com</span>
               </a>
             </div>
           </div>
