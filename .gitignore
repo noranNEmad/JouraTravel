@@ -20,6 +20,9 @@ obj/
 out/
 dist/
 dist-ssr/
+publish/
+*.zip
+*.tar.gz
 *.dll
 *.exe
 *.pdb
