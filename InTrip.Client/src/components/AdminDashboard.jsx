@@ -3,7 +3,7 @@ import {
   ShieldCheck, Plus, Trash2, Edit3, CheckCircle2, XCircle, Clock3, 
   DollarSign, Users, Calendar, MapPin, Tag, RefreshCw, X, Building2, 
   ListChecks, Image as ImageIcon, Sparkles, ChevronDown, ChevronUp, Star,
-  Eye, FileText, Check, AlertCircle, ArrowRight, Plane, Moon
+  Eye, FileText, Check, AlertCircle, ArrowRight, Plane, Moon, Download, FileSpreadsheet
 } from 'lucide-react';
 import { tripsApi, bookingsApi, statsApi } from '../api';
 import { getUmrahPackages, saveUmrahPackages, getHajjPackages, saveHajjPackages } from '../utils/umrahData';
@@ -108,6 +108,98 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
     } catch (err) {
       alert('حدث خطأ أثناء تحديث حالة الحجز');
     }
+  };
+
+  const handleExportBookingsToExcel = () => {
+    if (!bookings || bookings.length === 0) {
+      alert(isRtl ? 'لا توجد حجوزات مسجلة حالياً لتصديرها!' : 'No bookings available to export!');
+      return;
+    }
+
+    const headers = isRtl
+      ? [
+          'رقم الحجز',
+          'اسم العميل',
+          'رقم الهاتف للتواصل',
+          'الرحلة المحجوزة',
+          'الفندق / الغرفة المختارة',
+          'تاريخ السفر',
+          'عدد الأفراد',
+          'حالة الكابلز (متزوجين)',
+          'كود الخصم',
+          'قيمة الخصم (ج.م)',
+          'إجمالي المبلغ المستحق (ج.م)',
+          'حالة الحجز'
+        ]
+      : [
+          'Booking Reference',
+          'Customer Name',
+          'Contact Phone',
+          'Booked Trip',
+          'Selected Hotel / Room',
+          'Travel Date',
+          'Guests Count',
+          'Couples Status',
+          'Coupon Code',
+          'Discount (EGP)',
+          'Total Due (EGP)',
+          'Booking Status'
+        ];
+
+    const rows = bookings.map((b) => {
+      const tripTitle = b.trip ? (translateTripTitle ? translateTripTitle(b.trip.title) : b.trip.title) : '—';
+      const hotel = b.selectedHotel || (isRtl ? 'الفندق الأساسي' : 'Standard Hotel');
+      const travelDateStr = b.travelDate
+        ? new Date(b.travelDate).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US')
+        : (isRtl ? 'غير محدد' : 'Not specified');
+      const isCouplesStr = b.isCouples ? (isRtl ? 'نعم (كابلز)' : 'Yes (Couples)') : (isRtl ? 'لا' : 'No');
+      const coupon = b.couponCode || '—';
+      const discount = b.discountAmount || 0;
+      const statusStr =
+        b.status === 'Confirmed'
+          ? (isRtl ? 'مؤكد' : 'Confirmed')
+          : b.status === 'Cancelled'
+          ? (isRtl ? 'ملغي' : 'Cancelled')
+          : (isRtl ? 'قيد المراجعة' : 'Pending Review');
+
+      return [
+        `#${b.bookingReference || b.id}`,
+        b.customerName || '',
+        `\t${b.customerPhone || ''}`, // Prepending \t keeps leading zeros intact in Microsoft Excel
+        tripTitle,
+        hotel,
+        travelDateStr,
+        b.peopleCount || 1,
+        isCouplesStr,
+        coupon,
+        discount,
+        b.totalPrice || 0,
+        statusStr
+      ];
+    });
+
+    const escapeCsv = (val) => {
+      if (val === null || val === undefined) return '""';
+      const str = String(val).replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    const csvContent = [
+      headers.map(escapeCsv).join(','),
+      ...rows.map((row) => row.map(escapeCsv).join(','))
+    ].join('\r\n');
+
+    // UTF-8 BOM (\uFEFF) ensures Arabic letters show correctly in Excel on Windows
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateStr = new Date().toISOString().split('T')[0];
+    link.href = url;
+    link.setAttribute('download', `joura-travel-bookings-${dateStr}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleDeleteTrip = async (id) => {
@@ -639,6 +731,17 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
               </button>
             </div>
 
+            {activeTab === 'bookings' && (
+              <button
+                onClick={handleExportBookingsToExcel}
+                className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 hover:shadow-lg transition cursor-pointer"
+                title={isRtl ? 'تصدير كشف كامل بجميع الحجوزات وبيانات المسافرين إلى ملف Excel' : 'Export all bookings to Excel'}
+              >
+                <FileSpreadsheet className="w-4 h-4 text-emerald-100" />
+                <span>{isRtl ? 'تصدير الحجوزات إلى Excel (كشف شيت)' : 'Export to Excel (CSV)'}</span>
+              </button>
+            )}
+
             {activeTab === 'trips' && (
               <button
                 onClick={handleOpenNewTrip}
@@ -666,7 +769,26 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
 
           {/* TAB 1: Bookings Table */}
           {activeTab === 'bookings' && (
-            <div className="overflow-x-auto">
+            <div>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 bg-emerald-50/60 border border-emerald-200/80 p-3.5 rounded-2xl">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>
+                    {isRtl
+                      ? `كشف الحجوزات المباشر (${bookings.length} حجز) - جاهز للتحميل لشيت Excel لتنظيم رحلات الباص وتسكين الفنادق`
+                      : `Live Bookings List (${bookings.length} bookings) - Ready to download to Excel for buses and room assignment`}
+                  </span>
+                </div>
+                <button
+                  onClick={handleExportBookingsToExcel}
+                  className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{isRtl ? 'تحميل شيت Excel' : 'Download Excel Sheet'}</span>
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
               <table className={`w-full ${isRtl ? 'text-right' : 'text-left'} text-xs`}>
                 <thead>
                   <tr className="border-b border-slate-100 text-slate-400 font-bold">
@@ -773,7 +895,8 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                 </tbody>
               </table>
             </div>
-          )}
+          </div>
+        )}
 
           {/* TAB 2: Trips Grid */}
           {activeTab === 'trips' && (
