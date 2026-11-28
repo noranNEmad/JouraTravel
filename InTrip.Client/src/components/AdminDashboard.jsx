@@ -1,0 +1,1741 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ShieldCheck, Plus, Trash2, Edit3, CheckCircle2, XCircle, Clock3, 
+  DollarSign, Users, Calendar, MapPin, Tag, RefreshCw, X, Building2, 
+  ListChecks, Image as ImageIcon, Sparkles, ChevronDown, ChevronUp, Star,
+  Eye, FileText, Check, AlertCircle, ArrowRight, Plane, Moon
+} from 'lucide-react';
+import { tripsApi, bookingsApi, statsApi } from '../api';
+import { getUmrahPackages, saveUmrahPackages, getHajjPackages, saveHajjPackages } from '../utils/umrahData';
+
+export default function AdminDashboard({ destinations, categories, onBackToSite }) {
+  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'trips' | 'umrah'
+  const [stats, setStats] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [trips, setTrips] = useState([]);
+  const [umrahPackages, setUmrahPackages] = useState(getUmrahPackages());
+  const [hajjPackages, setHajjPackages] = useState(getHajjPackages());
+  const [religiousAdminTab, setReligiousAdminTab] = useState('umrah'); // 'umrah' | 'hajj'
+  const [loading, setLoading] = useState(true);
+
+  // Trips Modal
+  const [showTripModal, setShowTripModal] = useState(false);
+  const [editingTrip, setEditingTrip] = useState(null);
+  const [modalSubTab, setModalSubTab] = useState('basic');
+
+  // Umrah Modal
+  const [showUmrahModal, setShowUmrahModal] = useState(false);
+  const [editingUmrahPackage, setEditingUmrahPackage] = useState(null);
+  const [umrahForm, setUmrahForm] = useState({
+    title: '',
+    season: 'شهر رجب المبارك',
+    durationText: '10 أيام و 11 يوم',
+    makkahHotel: 'فندق 5 نجوم ساحة الحرم المكي',
+    makkahDistance: 'مباشر على ساحة الحرم',
+    madinahHotel: 'فندق 4 نجوم المنطقة المركزية الشمالية',
+    madinahDistance: 'خطوات من المسجد النبوي الشريف',
+    airline: 'مصر للطيران (طيران مباشر)',
+    priceDouble: 42500,
+    priceTriple: 37000,
+    priceQuad: 33500,
+    posterUrl: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80',
+    badge: 'الأكثر طلباً',
+    featuresText: "تأشيرة العمرة والباركود وتأمين طبي شامل\nتذاكر الطيران المباشر ذهاب وعودة\nانتقالات داخلية بأحدث الأتوبيسات VIP\nمزارات مكة المكرمة والمدينة المنورة كاملة\nمشرف ديني وإداري مرافق طوال الرحلة\nشنطة هدايا وكتيب الأدعية ومظلة المعتمر"
+  });
+
+  // Trip form state
+  const [formData, setFormData] = useState({
+    title: '',
+    shortDescription: '',
+    description: '',
+    price: 2000,
+    originalPrice: 2500,
+    durationDays: 3,
+    durationNights: 2,
+    destinationId: destinations[0]?.id || 1,
+    categoryId: categories[0]?.id || 1,
+    mainImageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
+    maxSeats: 30,
+    availableSeats: 30,
+    isFeatured: true,
+    meetingPoint: 'ميدان عبد المنعم رياض / القاهرة'
+  });
+
+  // Dynamic builders state
+  const [hotelsList, setHotelsList] = useState([]);
+  const [itineraryList, setItineraryList] = useState([]);
+  const [includedText, setIncludedText] = useState('');
+  const [excludedText, setExcludedText] = useState('');
+
+  useEffect(() => {
+    loadData();
+    const onUmrahUpdate = (e) => setUmrahPackages(e.detail || getUmrahPackages());
+    const onHajjUpdate = (e) => setHajjPackages(e.detail || getHajjPackages());
+    window.addEventListener('umrahPackagesUpdated', onUmrahUpdate);
+    window.addEventListener('hajjPackagesUpdated', onHajjUpdate);
+    return () => {
+      window.removeEventListener('umrahPackagesUpdated', onUmrahUpdate);
+      window.removeEventListener('hajjPackagesUpdated', onHajjUpdate);
+    };
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [statsRes, bookingsRes, tripsRes] = await Promise.all([
+        statsApi.getStats(),
+        bookingsApi.getAllBookings(),
+        tripsApi.getAll({})
+      ]);
+      setStats(statsRes.data);
+      setBookings(bookingsRes.data);
+      setTrips(tripsRes.data);
+      setUmrahPackages(getUmrahPackages());
+      setHajjPackages(getHajjPackages());
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdateStatus = async (id, status) => {
+    try {
+      await bookingsApi.updateStatus(id, status);
+      await loadData();
+    } catch (err) {
+      alert('حدث خطأ أثناء تحديث حالة الحجز');
+    }
+  };
+
+  const handleDeleteTrip = async (id) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذه الرحلة نهائياً؟')) return;
+    try {
+      await tripsApi.delete(id);
+      await loadData();
+    } catch (err) {
+      alert('تعذر حذف الرحلة لوجود حجوزات مرتبطة بها أو لخطأ في السيرفر');
+    }
+  };
+
+  // Umrah & Hajj Handlers
+  const handleOpenNewUmrah = () => {
+    setEditingUmrahPackage(null);
+    const isHajj = religiousAdminTab === 'hajj';
+    if (isHajj) {
+      setUmrahForm({
+        title: '',
+        season: 'موسم الحج المبارك 1447هـ',
+        durationText: '14 يوم / 13 ليلة',
+        makkahHotel: 'فندق 5 نجوم وقف الملك عبد العزيز (سويس أوتيل / فيرمونت)',
+        makkahDistance: 'مباشر على ساحة الحرم المكي الشريف',
+        madinahHotel: 'فندق 5 نجوم دار التقوى / روف المدينة',
+        madinahDistance: 'المنطقة المركزية الشمالية أمام الحرم',
+        airline: 'طيران مباشر صالات الحجاج (مصر للطيران أو الخطوط السعودية)',
+        priceDouble: 175000,
+        priceTriple: 155000,
+        priceQuad: 135000,
+        posterUrl: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80',
+        badge: 'حج سياحي فاخر VIP',
+        featuresText: "تأشيرة الحج الرسمية والباركود وتأمين طبي شامل\nتذاكر الطيران المباشر صالات الحجاج ذهاب وعودة\nإقامة مخيمات منى وعرفات VIP مكيفة ومطورة مع بوفيه مفتوح\nانتقالات المشاعر عبر قطار الحرمين السريع وأتوبيسات مرسيدس VIP\nمرشدين دينيين ومشرفين خبراء من وزارة السياحة المصرية\nشنطة هدايا، إحرام، مظلة، وكتيب مناسك الحج خطوة بخطوة"
+      });
+    } else {
+      setUmrahForm({
+        title: '',
+        season: 'شهر رجب وشعبان',
+        durationText: '10 أيام و 11 يوم',
+        makkahHotel: 'فندق 5 نجوم ساحة الحرم المكي',
+        makkahDistance: 'مباشر على ساحة الحرم',
+        madinahHotel: 'فندق 4 نجوم المنطقة المركزية الشمالية',
+        madinahDistance: 'خطوات من المسجد النبوي الشريف',
+        airline: 'مصر للطيران (طيران مباشر)',
+        priceDouble: 42500,
+        priceTriple: 37000,
+        priceQuad: 33500,
+        posterUrl: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80',
+        badge: 'عمرة معتمدة',
+        featuresText: "تأشيرة العمرة والباركود وتأمين طبي شامل\nتذاكر الطيران المباشر ذهاب وعودة\nانتقالات داخلية بأحدث الأتوبيسات VIP\nمزارات مكة المكرمة والمدينة المنورة كاملة\nمشرف ديني وإداري مرافق طوال الرحلة\nشنطة هدايا وكتيب الأدعية ومظلة المعتمر"
+      });
+    }
+    setShowUmrahModal(true);
+  };
+
+  const handleOpenEditUmrah = (pkg) => {
+    setEditingUmrahPackage(pkg);
+    setUmrahForm({
+      title: pkg.title,
+      season: pkg.season,
+      durationText: pkg.durationText,
+      makkahHotel: pkg.makkahHotel,
+      makkahDistance: pkg.makkahDistance || 'مباشر على الحرم',
+      madinahHotel: pkg.madinahHotel,
+      madinahDistance: pkg.madinahDistance || 'المنطقة المركزية',
+      airline: pkg.airline,
+      priceDouble: pkg.prices?.double || 40000,
+      priceTriple: pkg.prices?.triple || 35000,
+      priceQuad: pkg.prices?.quad || 30000,
+      posterUrl: pkg.posterUrl,
+      badge: pkg.badge || (religiousAdminTab === 'hajj' ? 'حج معتمد' : 'عمرة معتمدة'),
+      featuresText: Array.isArray(pkg.features) ? pkg.features.join('\n') : (pkg.features || '')
+    });
+    setShowUmrahModal(true);
+  };
+
+  const handleSaveUmrah = (e) => {
+    e.preventDefault();
+    const featuresList = umrahForm.featuresText
+      .split('\n')
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+
+    const isHajj = religiousAdminTab === 'hajj';
+    const packageData = {
+      id: editingUmrahPackage ? editingUmrahPackage.id : `${isHajj ? 'hajj' : 'umrah'}_${Date.now()}`,
+      title: umrahForm.title,
+      season: umrahForm.season,
+      durationText: umrahForm.durationText,
+      durationDays: isHajj ? 14 : 10,
+      durationNights: isHajj ? 13 : 9,
+      makkahHotel: umrahForm.makkahHotel,
+      makkahDistance: umrahForm.makkahDistance,
+      madinahHotel: umrahForm.madinahHotel,
+      madinahDistance: umrahForm.madinahDistance,
+      airline: umrahForm.airline,
+      prices: {
+        double: Number(umrahForm.priceDouble),
+        triple: Number(umrahForm.priceTriple),
+        quad: Number(umrahForm.priceQuad)
+      },
+      features: featuresList,
+      posterUrl: umrahForm.posterUrl || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80',
+      badge: umrahForm.badge || (isHajj ? 'حج معتمد' : 'عمرة معتمدة')
+    };
+
+    if (isHajj) {
+      let updated = [];
+      if (editingUmrahPackage) {
+        updated = hajjPackages.map(p => p.id === editingUmrahPackage.id ? packageData : p);
+      } else {
+        updated = [packageData, ...hajjPackages];
+      }
+      setHajjPackages(updated);
+      saveHajjPackages(updated);
+    } else {
+      let updated = [];
+      if (editingUmrahPackage) {
+        updated = umrahPackages.map(p => p.id === editingUmrahPackage.id ? packageData : p);
+      } else {
+        updated = [packageData, ...umrahPackages];
+      }
+      setUmrahPackages(updated);
+      saveUmrahPackages(updated);
+    }
+
+    setShowUmrahModal(false);
+    alert(`تم حفظ وتحديث باقة ${isHajj ? 'الحج' : 'العمرة'} بنجاح!`);
+  };
+
+  const handleDeleteUmrah = (id) => {
+    const isHajj = religiousAdminTab === 'hajj';
+    if (!window.confirm(`هل أنت متأكد من حذف باقة ${isHajj ? 'الحج' : 'العمرة'} هذه؟`)) return;
+    if (isHajj) {
+      const updated = hajjPackages.filter(p => p.id !== id);
+      setHajjPackages(updated);
+      saveHajjPackages(updated);
+    } else {
+      const updated = umrahPackages.filter(p => p.id !== id);
+      setUmrahPackages(updated);
+      saveUmrahPackages(updated);
+    }
+  };
+
+  const handleOpenNewTrip = () => {
+    setEditingTrip(null);
+    setModalSubTab('basic');
+    setFormData({
+      title: '',
+      shortDescription: '',
+      description: '',
+      price: 3200,
+      originalPrice: 3800,
+      durationDays: 4,
+      durationNights: 3,
+      destinationId: destinations[0]?.id || 1,
+      categoryId: categories[0]?.id || 1,
+      mainImageUrl: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=800&q=80',
+      maxSeats: 30,
+      availableSeats: 30,
+      isFeatured: true,
+      meetingPoint: 'ميدان عبد المنعم رياض / القاهرة'
+    });
+
+    // Default Hotels
+    setHotelsList([
+      {
+        id: 'h1',
+        name: 'فندق 4 نجوم ديلوكس (شامل الإفطار)',
+        stars: 4,
+        tag: 'الأكثر طلباً',
+        priceDiff: 0,
+        imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'h2',
+        name: 'منتجع 5 نجوم شاطئي فاخر All-Inclusive',
+        stars: 5,
+        tag: 'فاخر VIP',
+        priceDiff: 650,
+        imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'h3',
+        name: 'فندق اقتصادي / كامب بوتيك تقليدي مميز',
+        stars: 3,
+        tag: 'اقتصادي هادئ',
+        priceDiff: -200,
+        imageUrl: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80'
+      }
+    ]);
+
+    // Default Itinerary
+    setItineraryList([
+      {
+        day: 1,
+        title: 'الوصول والتسكين بالمنتجع وجولة مسائية',
+        details: 'الوصول بالسلامة واستلام الغرف بالفندق\nالاستمتاع بشاطئ الفندق والمسابح الخاصة\nجولة مسائية حرة في الممشى السياحي\nسهرة بدوية وعشاء تحت النجوم (اختياري)',
+        activities: 'شاطئ الفندق والممشى السياحي',
+        imageUrl: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        day: 2,
+        title: 'رحلة اليخت ومحمية رأس محمد والسنوركلينج',
+        details: 'التحرك صباحاً إلى المارينا لركوب اليخت\nالإبحار وقضاء يوم كامل مع وجبة غداء بحرية وسنوركلينج\nمشاهدة عروض الدلافين الساحرة\nالاستمتاع بالبحر الخاص والشعاب المرجانية',
+        activities: 'يخت بحري وسنوركلينج برأس محمد',
+        imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        day: 3,
+        title: 'سفاري البيتش باجي في الصحراء وسوهو سكوير',
+        details: 'صباح حر على شاطئ البحر وحمام السباحة\nمغامرة بيتش باجي اختيارية عند الغروب بين الجبال\nزيارة ميدان سوهو سكوير والنافورة الراقصة\nتسوق تذكارات وهدايا تراثية',
+        activities: 'بيتش باجي وسوهو سكوير',
+        imageUrl: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        day: 4,
+        title: 'الاستمتاع بالشاطئ والاستعداد للمغادرة',
+        details: 'تناول وجبة الإفطار بالفندق\nوقت حر أخير على المسبح والشاطئ\nتسجيل الخروج والتحرك للعودة بسلامة الله',
+        activities: 'إفطار وتسجيل خروج',
+        imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'
+      }
+    ]);
+
+    setIncludedText("انتقالات سياحية حديثة مكيفة ذهاب وعودة\nإقامة فندقية شاملة الإفطار\nمشرف ومرافق طوال الرحلة\nالأنشطة والزيارات المذكورة بالبرنامج");
+    setExcludedText("الأنشطة الاختيارية (بيتش باجي، عروض الدولفين)\nالمصروفات والمشتريات الشخصية");
+    setShowTripModal(true);
+  };
+
+  const handleOpenEditTrip = (trip) => {
+    setEditingTrip(trip);
+    setModalSubTab('basic');
+    setFormData({
+      title: trip.title,
+      shortDescription: trip.shortDescription || '',
+      description: trip.description || '',
+      price: trip.price,
+      originalPrice: trip.originalPrice || '',
+      durationDays: trip.durationDays,
+      durationNights: trip.durationNights,
+      destinationId: trip.destinationId,
+      categoryId: trip.categoryId,
+      mainImageUrl: trip.mainImageUrl,
+      maxSeats: trip.maxSeats,
+      availableSeats: trip.availableSeats,
+      isFeatured: trip.isFeatured,
+      meetingPoint: trip.meetingPoint || ''
+    });
+
+    // Parse Hotels
+    try {
+      const parsed = typeof trip.hotels === 'string' ? JSON.parse(trip.hotels) : trip.hotels;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        setHotelsList(parsed);
+      } else {
+        setHotelsList([
+          {
+            id: 'h1',
+            name: `${trip.destination?.name || 'الفندق'} - ديلوكس 4 نجوم (شامل الإفطار)`,
+            stars: 4,
+            tag: 'الأكثر طلباً',
+            priceDiff: 0,
+            imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80'
+          }
+        ]);
+      }
+    } catch (e) {
+      setHotelsList([]);
+    }
+
+    // Parse Itinerary
+    try {
+      const parsedItin = typeof trip.itinerary === 'string' ? JSON.parse(trip.itinerary) : trip.itinerary;
+      if (Array.isArray(parsedItin) && parsedItin.length > 0) {
+        setItineraryList(parsedItin);
+      } else {
+        setItineraryList([
+          {
+            day: 1,
+            title: 'اليوم الأول: الوصول والتسكين',
+            details: 'الوصول بالسلامة واستلام الغرف\nوقت حر للاسترخاء',
+            activities: 'الاستقبال والتسكين',
+            imageUrl: trip.mainImageUrl
+          }
+        ]);
+      }
+    } catch (e) {
+      setItineraryList([]);
+    }
+
+    // Parse Included / Excluded
+    try {
+      const parsedInc = typeof trip.included === 'string' ? JSON.parse(trip.included) : trip.included;
+      setIncludedText(Array.isArray(parsedInc) ? parsedInc.join('\n') : (trip.included || ''));
+    } catch (e) {
+      setIncludedText('');
+    }
+
+    try {
+      const parsedExc = typeof trip.excluded === 'string' ? JSON.parse(trip.excluded) : trip.excluded;
+      setExcludedText(Array.isArray(parsedExc) ? parsedExc.join('\n') : (trip.excluded || ''));
+    } catch (e) {
+      setExcludedText('');
+    }
+
+    setShowTripModal(true);
+  };
+
+  // Hotels management handlers
+  const handleAddHotel = () => {
+    setHotelsList([
+      ...hotelsList,
+      {
+        id: `h_${Date.now()}`,
+        name: 'اسم الفندق الجديد أو المنتجع',
+        stars: 4,
+        tag: 'مميز',
+        priceDiff: 0,
+        imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80'
+      }
+    ]);
+  };
+
+  const handleUpdateHotel = (index, field, value) => {
+    const updated = [...hotelsList];
+    updated[index] = { ...updated[index], [field]: value };
+    setHotelsList(updated);
+  };
+
+  const handleRemoveHotel = (index) => {
+    if (hotelsList.length <= 1) {
+      alert('يجب أن تحتوي الرحلة على فندق أو مستوى إقامة واحد على الأقل');
+      return;
+    }
+    setHotelsList(hotelsList.filter((_, i) => i !== index));
+  };
+
+  // Itinerary management handlers
+  const handleAddDay = () => {
+    const nextDayNum = itineraryList.length + 1;
+    setItineraryList([
+      ...itineraryList,
+      {
+        day: nextDayNum,
+        title: `اليوم ${nextDayNum}: أنشطة ومزارات جديدة`,
+        details: 'النشاط الأول أو زيارة المزار السياحي\nالنشاط الثاني وجولة حرة\nوجبة الغداء أو العشاء',
+        activities: 'مزارات وأنشطة اليوم',
+        imageUrl: formData.mainImageUrl || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80'
+      }
+    ]);
+  };
+
+  const handleUpdateDay = (index, field, value) => {
+    const updated = [...itineraryList];
+    updated[index] = { ...updated[index], [field]: value };
+    setItineraryList(updated);
+  };
+
+  const handleRemoveDay = (index) => {
+    if (itineraryList.length <= 1) {
+      alert('يجب أن يحتوي البرنامج على يوم واحد على الأقل');
+      return;
+    }
+    const updated = itineraryList.filter((_, i) => i !== index).map((day, idx) => ({
+      ...day,
+      day: idx + 1
+    }));
+    setItineraryList(updated);
+  };
+
+  const handleSaveTrip = async (e) => {
+    e.preventDefault();
+    try {
+      const incArray = includedText
+        .split('\n')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+
+      const excArray = excludedText
+        .split('\n')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+
+      const payload = {
+        ...formData,
+        price: Number(formData.price),
+        originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
+        durationDays: Number(formData.durationDays),
+        durationNights: Number(formData.durationNights),
+        destinationId: Number(formData.destinationId),
+        categoryId: Number(formData.categoryId),
+        maxSeats: Number(formData.maxSeats),
+        availableSeats: Number(formData.availableSeats),
+        hotels: JSON.stringify(hotelsList),
+        itinerary: JSON.stringify(itineraryList),
+        included: JSON.stringify(incArray),
+        excluded: JSON.stringify(excArray)
+      };
+
+      if (editingTrip) {
+        await tripsApi.update(editingTrip.id, payload);
+      } else {
+        await tripsApi.create(payload);
+      }
+
+      setShowTripModal(false);
+      await loadData();
+      alert('تم حفظ بيانات الرحلة بنجاح!');
+    } catch (err) {
+      alert('حدث خطأ أثناء حفظ الرحلة: ' + (err.response?.data?.message || err.message));
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 sm:p-8 text-right font-['Cairo',sans-serif]">
+      <div className="max-w-7xl mx-auto space-y-6">
+        
+        {/* Top Header */}
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0a3871] to-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/20">
+              <ShieldCheck className="w-7 h-7" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-black text-slate-900">لوحة تحكم الإدارة (Admin Panel)</h1>
+                <span className="bg-blue-100 text-[#0a3871] text-xs font-bold px-2.5 py-0.5 rounded-full">
+                  صلاحيات مدير النظام
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                إدارة كاملة للرحلات، باقات العمرة، الفنادق وصور الغرف، والبرامج اليومية وطلبات الحجز
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={loadData}
+              className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl transition cursor-pointer border border-slate-200"
+              title="تحديث البيانات"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              onClick={onBackToSite}
+              className="bg-[#0a3871] hover:bg-[#072852] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-md shadow-blue-900/20"
+            >
+              العودة للموقع الرئيسي
+            </button>
+          </div>
+        </div>
+
+        {/* Stats Row */}
+        {stats && (
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-400">إجمالي الرحلات</span>
+              <div className="text-2xl font-black text-slate-900 mt-1">{stats.totalTrips}</div>
+            </div>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-400">إجمالي الحجوزات</span>
+              <div className="text-2xl font-black text-slate-900 mt-1">{stats.totalBookings}</div>
+            </div>
+            <div className="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-xs bg-amber-50/30">
+              <span className="text-[11px] font-bold text-amber-600">حجوزات قيد المراجعة</span>
+              <div className="text-2xl font-black text-amber-700 mt-1">{stats.pendingBookings}</div>
+            </div>
+            <div className="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-xs bg-emerald-50/30">
+              <span className="text-[11px] font-bold text-emerald-600">باقات العمرة النشطة</span>
+              <div className="text-2xl font-black text-emerald-700 mt-1">{umrahPackages.length}</div>
+            </div>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs col-span-2 lg:col-span-1">
+              <span className="text-[11px] font-bold text-slate-400">إجمالي المبيعات المؤكدة</span>
+              <div className="text-2xl font-black text-slate-900 mt-1">{stats.totalRevenue.toLocaleString()} ج.م</div>
+            </div>
+          </div>
+        )}
+
+        {/* Main Content Tabs */}
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5 mb-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setActiveTab('bookings')}
+                className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+                  activeTab === 'bookings' 
+                    ? 'bg-[#0a3871] text-white shadow-md shadow-blue-900/20' 
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                إدارة طلبات الحجز ({bookings.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('trips')}
+                className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+                  activeTab === 'trips' 
+                    ? 'bg-[#0a3871] text-white shadow-md shadow-blue-900/20' 
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                إدارة برامج وفنادق الرحلات ({trips.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('umrah')}
+                className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === 'umrah' 
+                    ? 'bg-[#0a3871] text-white shadow-md shadow-blue-900/20' 
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <Moon className="w-4 h-4 text-amber-400" />
+                <span>السياحة الدينية ({umrahPackages.length + hajjPackages.length})</span>
+              </button>
+            </div>
+
+            {activeTab === 'trips' && (
+              <button
+                onClick={handleOpenNewTrip}
+                className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>إضافة رحلة جديدة</span>
+              </button>
+            )}
+
+            {activeTab === 'umrah' && (
+              <button
+                onClick={handleOpenNewUmrah}
+                className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-amber-500/20 transition cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{religiousAdminTab === 'hajj' ? 'إضافة باقة حج جديدة' : 'إضافة برنامج عمرة جديد'}</span>
+              </button>
+            )}
+          </div>
+
+          {/* TAB 1: Bookings Table */}
+          {activeTab === 'bookings' && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 font-bold">
+                    <th className="pb-3 px-3">رقم الحجز</th>
+                    <th className="pb-3 px-3">العميل والتواصل</th>
+                    <th className="pb-3 px-3">الرحلة المحجوزة</th>
+                    <th className="pb-3 px-3">الفندق / الباقة</th>
+                    <th className="pb-3 px-3">التاريخ & الأفراد</th>
+                    <th className="pb-3 px-3">كابلز / كوبون</th>
+                    <th className="pb-3 px-3">الإجمالي</th>
+                    <th className="pb-3 px-3">الحالة</th>
+                    <th className="pb-3 px-3 text-center">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {bookings.map((b) => (
+                    <tr key={b.id} className="hover:bg-slate-50/80 transition">
+                      <td className="py-3 px-3 font-mono font-bold text-slate-900">#{b.bookingReference}</td>
+                      <td className="py-3 px-3">
+                        <div className="font-bold text-slate-900">{b.customerName}</div>
+                        <div className="text-slate-500 font-mono text-[11px]">{b.customerPhone}</div>
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-slate-800 max-w-xs truncate">
+                        {b.trip ? b.trip.title : '—'}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="font-semibold text-blue-900 bg-blue-50 px-2 py-0.5 rounded text-[11px] block truncate max-w-xs">
+                          {b.selectedHotel || 'الفندق الأساسي'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-bold text-slate-800">{b.peopleCount} أفراد</div>
+                        <div className="text-slate-400 text-[11px]">
+                          {b.travelDate ? new Date(b.travelDate).toLocaleDateString('ar-EG') : 'غير محدد'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        {b.isCouples && (
+                          <span className="bg-rose-50 text-rose-600 font-bold px-1.5 py-0.5 rounded text-[10px] block mb-1">
+                            ❤️ كابلز (متزوجين)
+                          </span>
+                        )}
+                        {b.couponCode && (
+                          <span className="bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded text-[10px] block">
+                            🏷️ {b.couponCode} (-{b.discountAmount}ج)
+                          </span>
+                        )}
+                        {!b.isCouples && !b.couponCode && <span className="text-slate-400 text-[11px]">—</span>}
+                      </td>
+                      <td className="py-3 px-3 font-black text-slate-900">
+                        {b.totalPrice.toLocaleString()} ج.م
+                      </td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`px-2 py-1 rounded-full text-[10px] font-bold inline-block ${
+                            b.status === 'Confirmed'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : b.status === 'Cancelled'
+                              ? 'bg-rose-100 text-rose-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {b.status === 'Confirmed' ? 'مؤكد' : b.status === 'Cancelled' ? 'ملغي' : 'قيد المراجعة'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          {b.status === 'Pending' && (
+                            <>
+                              <button
+                                onClick={() => handleUpdateStatus(b.id, 'Confirmed')}
+                                className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg transition cursor-pointer"
+                                title="تأكيد الحجز"
+                              >
+                                <CheckCircle2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleUpdateStatus(b.id, 'Cancelled')}
+                                className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg transition cursor-pointer"
+                                title="إلغاء الحجز"
+                              >
+                                <XCircle className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                          {b.status === 'Confirmed' && (
+                            <span className="text-emerald-600 text-[11px] font-bold">تم التأكيد</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {bookings.length === 0 && (
+                    <tr>
+                      <td colSpan={9} className="text-center py-8 text-slate-400">
+                        لا توجد طلبات حجز مسجلة حتى الآن
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* TAB 2: Trips Grid */}
+          {activeTab === 'trips' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {trips.map((trip) => {
+                let hotelsCount = 0;
+                try {
+                  const h = typeof trip.hotels === 'string' ? JSON.parse(trip.hotels) : trip.hotels;
+                  hotelsCount = Array.isArray(h) ? h.length : 0;
+                } catch (e) {
+                  hotelsCount = 0;
+                }
+
+                return (
+                  <div
+                    key={trip.id}
+                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="relative h-44 overflow-hidden bg-slate-900">
+                        <img
+                          src={trip.mainImageUrl}
+                          alt={trip.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-slate-800 shadow">
+                          {trip.destination ? trip.destination.name : 'وجهة'}
+                        </div>
+                        <div className="absolute bottom-3 left-3 bg-[#0a3871] text-white px-2.5 py-1 rounded-lg text-xs font-black shadow">
+                          {trip.price.toLocaleString()} ج.م
+                        </div>
+                      </div>
+
+                      <div className="p-4 space-y-2">
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
+                          <Clock3 className="w-3.5 h-3.5 text-amber-500" />
+                          <span>{trip.durationDays} أيام / {trip.durationNights} ليالي</span>
+                          <span>•</span>
+                          <span className="text-emerald-700 font-bold">{hotelsCount} فنادق متاحة</span>
+                        </div>
+                        <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
+                          {trip.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                          {trip.shortDescription || trip.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-4 pt-0 border-t border-slate-100 flex items-center justify-between gap-2 mt-2">
+                      <button
+                        onClick={() => handleOpenEditTrip(trip)}
+                        className="flex-1 flex items-center justify-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-[#0a3871] py-2 rounded-xl text-xs font-bold transition cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>تعديل الفنادق والبرنامج</span>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteTrip(trip.id)}
+                        className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer"
+                        title="حذف الرحلة"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* TAB 3: Religious (Umrah & Hajj) Packages Management */}
+          {activeTab === 'umrah' && (
+            <div className="space-y-6">
+              {/* Sub-tab pills: Umrah vs Hajj */}
+              <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl w-fit">
+                <button
+                  type="button"
+                  onClick={() => setReligiousAdminTab('umrah')}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
+                    religiousAdminTab === 'umrah'
+                      ? 'bg-white text-[#0a3871] shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <span>🕋 برامج رحلات العمرة</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+                    religiousAdminTab === 'umrah' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    {umrahPackages.length}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setReligiousAdminTab('hajj')}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
+                    religiousAdminTab === 'hajj'
+                      ? 'bg-white text-[#0a3871] shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <span>🕌 باقات رحلات الحج 1447هـ</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+                    religiousAdminTab === 'hajj' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    {hajjPackages.length}
+                  </span>
+                </button>
+              </div>
+
+              {/* Banner summary */}
+              <div className="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                  <h3 className="font-black text-amber-900 text-sm flex items-center gap-2">
+                    <Moon className="w-4 h-4 text-amber-600" />
+                    <span>{religiousAdminTab === 'hajj' ? 'إدارة باقات وعروض الحج لموسم 1447هـ' : 'إدارة برامج وباقات رحلات العمرة'}</span>
+                  </h3>
+                  <p className="text-slate-600 text-[11px] mt-0.5">
+                    {religiousAdminTab === 'hajj'
+                      ? 'يمكنك هنا تعديل أسعار باقات الحج (ثنائي، ثلاثي، رباعي)، فنادق مكة والمدينة، مخيمات منى وعرفات، وطيران الحجاج.'
+                      : 'يمكنك هنا تحديد أسعار الغرف (ثنائية، ثلاثية، رباعية)، فنادق مكة المكرمة والمدينة المنورة، خطوط الطيران، وبوسترات العروض.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenNewUmrah}
+                  className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{religiousAdminTab === 'hajj' ? 'إضافة باقة حج' : 'إضافة برنامج عمرة'}</span>
+                </button>
+              </div>
+
+              {/* Packages Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {(religiousAdminTab === 'hajj' ? hajjPackages : umrahPackages).map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-48 bg-slate-900 overflow-hidden">
+                        <img
+                          src={pkg.posterUrl}
+                          alt={pkg.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-3 right-3 bg-amber-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow">
+                          {pkg.badge || (religiousAdminTab === 'hajj' ? 'حج معتمد' : 'عمرة معتمدة')}
+                        </div>
+                        <div className="absolute bottom-3 left-3 bg-[#0a3871] text-white px-2.5 py-1 rounded-lg text-xs font-black shadow">
+                          {pkg.durationText}
+                        </div>
+                      </div>
+
+                      <div className="p-5 space-y-3">
+                        <span className="text-[11px] font-bold text-amber-600 block">
+                          {pkg.season}
+                        </span>
+                        <h4 className="font-black text-slate-900 text-sm leading-snug">
+                          {pkg.title}
+                        </h4>
+
+                        {/* Room rates summary */}
+                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                          <div>
+                            <span className="text-slate-400 block font-semibold">ثنائي</span>
+                            <span className="font-black text-slate-800">{pkg.prices.double.toLocaleString()} ج</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block font-semibold">ثلاثي</span>
+                            <span className="font-black text-slate-800">{pkg.prices.triple.toLocaleString()} ج</span>
+                          </div>
+                          <div className="bg-blue-50 rounded p-0.5">
+                            <span className="text-blue-600 block font-bold">رباعي</span>
+                            <span className="font-black text-blue-900">{pkg.prices.quad.toLocaleString()} ج</span>
+                          </div>
+                        </div>
+
+                        {/* Hotels & Info */}
+                        <div className="text-[11px] space-y-1 text-slate-600">
+                          <div><strong>مكة:</strong> {pkg.makkahHotel}</div>
+                          <div><strong>المدينة:</strong> {pkg.madinahHotel}</div>
+                          <div className="text-slate-500 text-[10px]">✈️ {pkg.airline}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 pt-0 border-t border-slate-100 flex items-center justify-between gap-2 mt-2">
+                      <button
+                        onClick={() => handleOpenEditUmrah(pkg)}
+                        className="flex-1 flex items-center justify-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 py-2 rounded-xl text-xs font-bold transition cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>تعديل الأسعار والفنادق</span>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteUmrah(pkg.id)}
+                        className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer"
+                        title="حذف هذه الباقة"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      {/* RELIGIOUS (UMRAH / HAJJ) PACKAGE MODAL (Add / Edit) */}
+      {showUmrahModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex justify-center items-start p-3 sm:p-6 text-right">
+          <div className="bg-white w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl relative my-6 sm:my-10 animate-in fade-in zoom-in-95 duration-200">
+            
+            <div className="p-5 sm:p-6 bg-[#0a3871] text-white flex justify-between items-center">
+              <div>
+                <h2 className="text-lg sm:text-xl font-black">
+                  {editingUmrahPackage 
+                    ? `تعديل باقة: ${editingUmrahPackage.title}` 
+                    : (religiousAdminTab === 'hajj' ? 'إضافة باقة حج جديدة 1447هـ' : 'إضافة برنامج عمرة جديد')}
+                </h2>
+                <p className="text-xs text-blue-200 mt-0.5">
+                  {religiousAdminTab === 'hajj'
+                    ? 'أدخل تفاصيل باقة الحج، أسعار الغرف، فنادق مكة والمدينة، مخيمات المشاعر، والبوستر'
+                    : 'أدخل أسعار الغرف (ثنائي، ثلاثي، رباعي)، فنادق مكة والمدينة، وصورة العرض'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUmrahModal(false)}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"
+              >
+                <X className="w-5 h-5 text-white" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveUmrah} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+              
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  {religiousAdminTab === 'hajj' ? 'اسم باقة الحج *' : 'اسم برنامج العمرة *'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder={religiousAdminTab === 'hajj' 
+                    ? 'مثال: الحج السياحي 5 نجوم VIP (طيران مباشر صالات الحجاج)' 
+                    : 'مثال: عمرة منتصف رجب - رحلة إلى مكة والمدينة (10 أيام و 11 يوم)'}
+                  value={umrahForm.title}
+                  onChange={(e) => setUmrahForm({ ...umrahForm, title: e.target.value })}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">الموسم المبارك</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: شهر رجب أو شعبان أو رمضان"
+                    value={umrahForm.season}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, season: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">المدة (نص)</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: 10 أيام و 11 يوم"
+                    value={umrahForm.durationText}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, durationText: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">الشارة (Badge)</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: الأكثر طلباً أو فاخر VIP"
+                    value={umrahForm.badge}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, badge: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  />
+                </div>
+              </div>
+
+              {/* Pricing for Double, Triple, Quad */}
+              <div className="bg-blue-50/70 p-4 rounded-2xl border border-blue-100 space-y-2">
+                <span className="font-black text-[#0a3871] block">توزيع الأسعار للفرد (ج.م) *</span>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">غرفة ثنائية (Double)</label>
+                    <input
+                      type="number"
+                      required
+                      value={umrahForm.priceDouble}
+                      onChange={(e) => setUmrahForm({ ...umrahForm, priceDouble: e.target.value })}
+                      className="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">غرفة ثلاثية (Triple)</label>
+                    <input
+                      type="number"
+                      required
+                      value={umrahForm.priceTriple}
+                      onChange={(e) => setUmrahForm({ ...umrahForm, priceTriple: e.target.value })}
+                      className="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">غرفة رباعية (Quad)</label>
+                    <input
+                      type="number"
+                      required
+                      value={umrahForm.priceQuad}
+                      onChange={(e) => setUmrahForm({ ...umrahForm, priceQuad: e.target.value })}
+                      className="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold text-blue-900"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Hotels */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="block font-bold text-slate-700">فندق مكة المكرمة *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="مثال: فندق أبراج الصفوة / سويس أوتيل"
+                    value={umrahForm.makkahHotel}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, makkahHotel: e.target.value })}
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="بُعد الفندق عن الحرم (مثال: مباشر على ساحة الحرم)"
+                    value={umrahForm.makkahDistance}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, makkahDistance: e.target.value })}
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px]"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block font-bold text-slate-700">فندق المدينة المنورة *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="مثال: فندق دار التقوى / روف المدينة"
+                    value={umrahForm.madinahHotel}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, madinahHotel: e.target.value })}
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="بُعد الفندق عن المسجد النبوي (مثال: خطوات من الحرم)"
+                    value={umrahForm.madinahDistance}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, madinahDistance: e.target.value })}
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px]"
+                  />
+                </div>
+              </div>
+
+              {/* Airline */}
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">خطوط الطيران ومسار الرحلة</label>
+                <input
+                  type="text"
+                  placeholder="مثال: مصر للطيران (طيران مباشر القاهرة / جدة - المدينة / القاهرة)"
+                  value={umrahForm.airline}
+                  onChange={(e) => setUmrahForm({ ...umrahForm, airline: e.target.value })}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                />
+              </div>
+
+              {/* Poster Image URL */}
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">رابط صورة الفلاير / البوستر (Poster URL)</label>
+                <div className="flex gap-3 items-center">
+                  <input
+                    type="url"
+                    placeholder="https://images.unsplash.com/..."
+                    value={umrahForm.posterUrl}
+                    onChange={(e) => setUmrahForm({ ...umrahForm, posterUrl: e.target.value })}
+                    className="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  />
+                  {umrahForm.posterUrl && (
+                    <div className="w-16 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                      <img src={umrahForm.posterUrl} alt="معاينة" className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Features List */}
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">مميزات وخدمات البرنامج (اكتب كل خدمة في سطر)</label>
+                <textarea
+                  rows={4}
+                  placeholder="تأشيرة العمرة وتأمين طبي شامل&#10;تذاكر طيران مباشر&#10;انتقالات بأتوبيسات VIP مكيفة&#10;مزارات مكة المكرمة والمدينة المنورة"
+                  value={umrahForm.featuresText}
+                  onChange={(e) => setUmrahForm({ ...umrahForm, featuresText: e.target.value })}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold leading-relaxed"
+                />
+              </div>
+
+              <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowUmrahModal(false)}
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-[#0a3871] hover:bg-[#072852] text-white rounded-xl font-black shadow-md cursor-pointer flex items-center gap-1.5"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>{editingUmrahPackage ? 'حفظ التعديلات' : 'إضافة الباقة الآن'}</span>
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TRIP MODAL (Regular Trips) */}
+      {showTripModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex justify-center items-start p-3 sm:p-6 text-right">
+          <div className="bg-white w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl relative my-6 sm:my-10 animate-in fade-in zoom-in-95 duration-200">
+            
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 bg-[#0a3871] text-white flex justify-between items-center">
+              <div>
+                <h2 className="text-lg sm:text-xl font-black">
+                  {editingTrip ? `تعديل رحلة: ${editingTrip.title}` : 'إضافة رحلة سياحية جديدة'}
+                </h2>
+                <p className="text-xs text-blue-200 mt-0.5">
+                  أدخل البيانات الأساسية، الفنادق وصور الغرف، والبرنامج اليومي والمزارات
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTripModal(false)}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"
+              >
+                <X className="w-5 h-5 text-white" />
+              </button>
+            </div>
+
+            {/* Sub Tabs Inside Modal */}
+            <div className="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2 overflow-x-auto text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setModalSubTab('basic')}
+                className={`pb-3 px-4 flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap ${
+                  modalSubTab === 'basic'
+                    ? 'border-[#0a3871] text-[#0a3871] font-black'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <FileText className="w-4 h-4" />
+                <span>البيانات الأساسية</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModalSubTab('hotels')}
+                className={`pb-3 px-4 flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap ${
+                  modalSubTab === 'hotels'
+                    ? 'border-[#0a3871] text-[#0a3871] font-black'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Building2 className="w-4 h-4" />
+                <span>الفنادق وصور الغرف ({hotelsList.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModalSubTab('itinerary')}
+                className={`pb-3 px-4 flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap ${
+                  modalSubTab === 'itinerary'
+                    ? 'border-[#0a3871] text-[#0a3871] font-black'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <ListChecks className="w-4 h-4" />
+                <span>برنامج الرحلة والمزارات ({itineraryList.length} أيام)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModalSubTab('includes')}
+                className={`pb-3 px-4 flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap ${
+                  modalSubTab === 'includes'
+                    ? 'border-[#0a3871] text-[#0a3871] font-black'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Tag className="w-4 h-4" />
+                <span>المشتملات والشروط</span>
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleSaveTrip} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto text-xs">
+              
+              {/* TAB 1: BASIC INFO */}
+              {modalSubTab === 'basic' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">عنوان الرحلة *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="مثال: سحر واحة الغروب وبحيرات الملح في سيوة"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">الوجهة السياحية</label>
+                      <select
+                        value={formData.destinationId}
+                        onChange={(e) => setFormData({ ...formData, destinationId: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                      >
+                        {destinations.map((d) => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">التصنيف / الموسم</label>
+                      <select
+                        value={formData.categoryId}
+                        onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                      >
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">السعر الأساسي للفرد (ج.م) *</label>
+                      <input
+                        type="number"
+                        required
+                        value={formData.price}
+                        onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">السعر قبل الخصم (اختياري)</label>
+                      <input
+                        type="number"
+                        placeholder="مثال: 3800"
+                        value={formData.originalPrice}
+                        onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">عدد الأيام</label>
+                      <input
+                        type="number"
+                        value={formData.durationDays}
+                        onChange={(e) => setFormData({ ...formData, durationDays: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">عدد الليالي</label>
+                      <input
+                        type="number"
+                        value={formData.durationNights}
+                        onChange={(e) => setFormData({ ...formData, durationNights: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">المقاعد الكلية</label>
+                      <input
+                        type="number"
+                        value={formData.maxSeats}
+                        onChange={(e) => setFormData({ ...formData, maxSeats: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">المقاعد المتاحة</label>
+                      <input
+                        type="number"
+                        value={formData.availableSeats}
+                        onChange={(e) => setFormData({ ...formData, availableSeats: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">رابط الصورة الرئيسية للرحلة (URL) *</label>
+                    <input
+                      type="url"
+                      required
+                      placeholder="https://..."
+                      value={formData.mainImageUrl}
+                      onChange={(e) => setFormData({ ...formData, mainImageUrl: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                    />
+                    {formData.mainImageUrl && (
+                      <div className="mt-2 h-28 w-44 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img src={formData.mainImageUrl} alt="معاينة" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">مكان ونقطة التجمع وموعد التحرك</label>
+                    <input
+                      type="text"
+                      placeholder="مثال: ميدان عبد المنعم رياض / رمسيس - الساعة 11 مساءً"
+                      value={formData.meetingPoint}
+                      onChange={(e) => setFormData({ ...formData, meetingPoint: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">وصف مختصر</label>
+                    <input
+                      type="text"
+                      value={formData.shortDescription}
+                      onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">الوصف التفصيلي للرحلة</label>
+                    <textarea
+                      rows={3}
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2">
+                    <input
+                      type="checkbox"
+                      id="isFeatured"
+                      checked={formData.isFeatured}
+                      onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+                      className="w-4 h-4 text-[#0a3871] rounded"
+                    />
+                    <label htmlFor="isFeatured" className="font-bold text-slate-700 cursor-pointer">
+                      تثبيت الرحلة كرحلة مميزة في الصفحة الرئيسية
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: HOTELS & ROOMS BUILDER */}
+              {modalSubTab === 'hotels' && (
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center bg-blue-50/70 p-4 rounded-2xl border border-blue-100">
+                    <div>
+                      <h3 className="font-black text-[#0a3871] text-sm">الفنادق ومستويات الإقامة وصور الغرف</h3>
+                      <p className="text-slate-600 text-[11px] mt-0.5">
+                        أدخل أسماء الفنادق المتاحة للرحلة، تصنيف النجوم، صور الغرف، وفارق السعر عن الباقة الأساسية.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddHotel}
+                      className="flex items-center gap-1.5 bg-[#0a3871] text-white px-3.5 py-2 rounded-xl font-bold text-xs hover:bg-[#072852] transition cursor-pointer shadow-sm"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>إضافة فندق جديد</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {hotelsList.map((hotel, index) => (
+                      <div 
+                        key={hotel.id || index}
+                        className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3 relative group"
+                      >
+                        <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+                          <div className="flex items-center gap-2 font-black text-slate-800 text-sm">
+                            <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0a3871] flex items-center justify-center text-xs">
+                              {index + 1}
+                            </span>
+                            <span>فندق {index + 1}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveHotel(index)}
+                            className="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            title="حذف هذا الفندق"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">اسم الفندق أو المنتجع *</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="مثال: فندق 4 نجوم ديلوكس (شامل الإفطار)"
+                              value={hotel.name}
+                              onChange={(e) => handleUpdateHotel(index, 'name', e.target.value)}
+                              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">الشارة / التصنيف (Tag)</label>
+                            <input
+                              type="text"
+                              placeholder="مثال: الأكثر طلباً أو فاخر VIP أو اقتصادي"
+                              value={hotel.tag || ''}
+                              onChange={(e) => handleUpdateHotel(index, 'tag', e.target.value)}
+                              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">عدد النجوم</label>
+                            <select
+                              value={hotel.stars || 4}
+                              onChange={(e) => handleUpdateHotel(index, 'stars', Number(e.target.value))}
+                              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                            >
+                              <option value={3}>⭐⭐⭐ 3 نجوم</option>
+                              <option value={4}>⭐⭐⭐⭐ 4 نجوم</option>
+                              <option value={5}>⭐⭐⭐⭐⭐ 5 نجوم فاخر</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">فارق السعر عن الأساسي (ج.م)</label>
+                            <input
+                              type="number"
+                              placeholder="0 للسعر الأساسي، أو +650، أو -200"
+                              value={hotel.priceDiff}
+                              onChange={(e) => handleUpdateHotel(index, 'priceDiff', Number(e.target.value))}
+                              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">رابط صورة الغرفة / الفندق (Room Image URL)</label>
+                          <div className="flex gap-3 items-center">
+                            <input
+                              type="url"
+                              placeholder="https://images.unsplash.com/photo-..."
+                              value={hotel.imageUrl || ''}
+                              onChange={(e) => handleUpdateHotel(index, 'imageUrl', e.target.value)}
+                              className="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                            />
+                            {hotel.imageUrl && (
+                              <div className="w-16 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                                <img src={hotel.imageUrl} alt="معاينة الغرفة" className="w-full h-full object-cover" />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: ITINERARY & PLACES BUILDER */}
+              {modalSubTab === 'itinerary' && (
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center bg-amber-50/70 p-4 rounded-2xl border border-amber-100">
+                    <div>
+                      <h3 className="font-black text-amber-900 text-sm">برنامج الرحلة اليومي والمزارات والصور</h3>
+                      <p className="text-slate-600 text-[11px] mt-0.5">
+                        أدخل تفاصيل كل يوم: العنوان، قائمة المزارات والأنشطة (كل سطر نشاط مستقل)، وصورة المعلم المراد زيارته.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddDay}
+                      className="flex items-center gap-1.5 bg-amber-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs hover:bg-amber-700 transition cursor-pointer shadow-sm"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>إضافة يوم للبرنامج</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {itineraryList.map((dayItem, index) => (
+                      <div 
+                        key={index}
+                        className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3 relative"
+                      >
+                        <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+                          <div className="flex items-center gap-2 font-black text-[#0a3871] text-sm">
+                            <span className="w-6 h-6 rounded-full bg-[#0a3871] text-white flex items-center justify-center text-xs">
+                              {dayItem.day || index + 1}
+                            </span>
+                            <span>اليوم {dayItem.day || index + 1}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveDay(index)}
+                            className="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            title="حذف هذا اليوم"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">عنوان اليوم *</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="مثال: رحلة اليخت ومحمية رأس محمد والسنوركلينج"
+                            value={dayItem.title}
+                            onChange={(e) => handleUpdateDay(index, 'title', e.target.value)}
+                            className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            الأنشطة والمزارات اليومية (اكتب كل نشاط في سطر منفصل ليظهر كنقاط) *
+                          </label>
+                          <textarea
+                            rows={4}
+                            required
+                            placeholder="مثال:&#10;الوصول بالسلامة إلى مدينة شرم الشيخ&#10;التسكين بالفندق واستلام الغرف&#10;الاستمتاع بالبحر الخاص وحمامات السباحة&#10;جولة حرة مسائية في سوهو سكوير"
+                            value={dayItem.details}
+                            onChange={(e) => handleUpdateDay(index, 'details', e.target.value)}
+                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold leading-relaxed"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">أنشطة اختيارية أو ملاحظات</label>
+                            <input
+                              type="text"
+                              placeholder="مثال: سهرة بدوية وعشاء تحت النجوم (اختياري 600ج)"
+                              value={dayItem.activities || ''}
+                              onChange={(e) => handleUpdateDay(index, 'activities', e.target.value)}
+                              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">رابط صورة أو فيديو المعلم (Places Visual URL)</label>
+                            <div className="flex gap-2 items-center">
+                              <input
+                                type="url"
+                                placeholder="https://images.unsplash.com/..."
+                                value={dayItem.imageUrl || ''}
+                                onChange={(e) => handleUpdateDay(index, 'imageUrl', e.target.value)}
+                                className="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                              />
+                              {dayItem.imageUrl && (
+                                <div className="w-14 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                                  <img src={dayItem.imageUrl} alt="معاينة المزار" className="w-full h-full object-cover" />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: INCLUDES & EXCLUDES */}
+              {modalSubTab === 'includes' && (
+                <div className="space-y-4">
+                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h3 className="font-black text-slate-800 text-sm mb-1">ما تشمله وما لا تشمله الرحلة</h3>
+                    <p className="text-slate-500 text-[11px]">
+                      اكتب كل بند في سطر مستقل ليظهر للمسافرين بوضوح في صفحة الحجز.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span>تشمل الرحلة (اكتب كل بند في سطر مستقل)</span>
+                    </label>
+                    <textarea
+                      rows={5}
+                      placeholder="انتقالات بأتوبيسات VIP حديثة مكيفة&#10;إقامة فندقية شاملة الإفطار&#10;إشراف ومرافق طوال الرحلة&#10;جميع المزارات وتذاكر الدخول المذكورة"
+                      value={includedText}
+                      onChange={(e) => setIncludedText(e.target.value)}
+                      className="w-full p-2.5 bg-emerald-50/30 border border-emerald-200 rounded-xl font-semibold leading-relaxed"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-rose-800 mb-1 flex items-center gap-1.5">
+                      <XCircle className="w-4 h-4 text-rose-600" />
+                      <span>لا تشمل الرحلة (اكتب كل بند في سطر مستقل)</span>
+                    </label>
+                    <textarea
+                      rows={4}
+                      placeholder="الأنشطة الاختيارية المذكورة في البرنامج&#10;أدوات الغطس والسنوركلينج&#10;المصروفات والمشتريات الشخصية"
+                      value={excludedText}
+                      onChange={(e) => setExcludedText(e.target.value)}
+                      className="w-full p-2.5 bg-rose-50/30 border border-rose-200 rounded-xl font-semibold leading-relaxed"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Bottom Actions */}
+              <div className="pt-4 flex justify-between items-center border-t border-slate-100">
+                <div className="text-[11px] text-slate-400 font-semibold">
+                  {modalSubTab === 'basic' && 'خطوة 1 من 4: البيانات الأساسية'}
+                  {modalSubTab === 'hotels' && 'خطوة 2 من 4: الفنادق وصور الغرف'}
+                  {modalSubTab === 'itinerary' && 'خطوة 3 من 4: برنامج الرحلة اليومي'}
+                  {modalSubTab === 'includes' && 'خطوة 4 من 4: المشتملات والشروط'}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowTripModal(false)}
+                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 bg-[#0a3871] hover:bg-[#072852] text-white rounded-xl font-black shadow-md shadow-blue-900/20 cursor-pointer flex items-center gap-2"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>{editingTrip ? 'حفظ التعديلات الآن' : 'إضافة الرحلة الآن'}</span>
+                  </button>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

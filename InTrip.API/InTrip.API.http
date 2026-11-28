@@ -1,0 +1,6 @@
+@InTrip.API_HostAddress = http://localhost:5204
+
+GET {{InTrip.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

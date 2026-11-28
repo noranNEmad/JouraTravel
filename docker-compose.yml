@@ -1,0 +1,54 @@
+services:
+  # 1. PostgreSQL Database (Free & Lightweight: ~60MB RAM)
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: intrip_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: intrip_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: StrongPostgresPassword2026!
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d intrip_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. ASP.NET Core Backend Web API
+  backend:
+    build:
+      context: ./InTrip.API
+      dockerfile: Dockerfile
+    container_name: intrip_backend
+    restart: always
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - DatabaseProvider=PostgreSQL
+      - ConnectionStrings__DefaultConnection=Host=postgres_db;Port=5432;Database=intrip_db;Username=postgres;Password=StrongPostgresPassword2026!
+      - Jwt__Key=InTrip_Super_Secret_Key_For_Jwt_Auth_2026_Minimum_32_Chars_Long!
+      - Jwt__Issuer=InTrip.API
+      - Jwt__Audience=InTrip.Client
+    ports:
+      - "5000:8080"
+
+  # 3. React + Vite Frontend (Nginx Reverse Proxy)
+  frontend:
+    build:
+      context: ./InTrip.Client
+      dockerfile: Dockerfile
+    container_name: intrip_frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  postgres_data:
