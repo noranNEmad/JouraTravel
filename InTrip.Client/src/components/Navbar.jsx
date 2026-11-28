@@ -68,18 +68,18 @@ export default function Navbar({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         
         {/* Right side: Brand Logo & Navigation Links (RTL layout) */}
-        <div className="flex items-center gap-8 lg:gap-12">
+        <div className="flex items-center gap-4 lg:gap-6 xl:gap-8">
           
           {/* Joura Travel Logo matching uploaded image */}
           <div 
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-3 cursor-pointer group select-none py-1"
+            className="flex items-center gap-3 cursor-pointer group select-none py-1 shrink-0"
           >
             <div className="relative w-12 h-12 rounded-2xl overflow-hidden border-2 border-[#d4af37]/60 shadow-lg group-hover:scale-105 transition duration-200 bg-[#071a33]">
               <img src="/joura-logo.jpg" alt="Joura Travel" className="w-full h-full object-cover" />
             </div>
 
-            <div className="text-right leading-tight">
+            <div className="text-right leading-tight whitespace-nowrap">
               <div className="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
                 <span className="text-white drop-shadow-sm">Joura</span>
                 <span className="text-[#d4af37] font-bold drop-shadow-sm">Travel</span>
@@ -91,7 +91,7 @@ export default function Navbar({
           </div>
 
           {/* Navigation Links with Dropdowns matching the screenshot */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-bold">
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[13px] xl:text-sm font-bold whitespace-nowrap">
             
             {/* 1. الرئيسية */}
             <button
@@ -101,7 +101,7 @@ export default function Navbar({
                 setReligiousOpen(false);
                 window.scrollTo({ top: 0, behavior: 'smooth' }); 
               }}
-              className={`hover:text-amber-400 transition cursor-pointer ${
+              className={`hover:text-amber-400 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'home' ? 'text-amber-400 font-extrabold' : 'text-white'
               }`}
             >
@@ -109,7 +109,7 @@ export default function Navbar({
             </button>
 
             {/* 2. السياحة الداخلية with click toggle */}
-            <div ref={domesticRef} className="relative">
+            <div ref={domesticRef} className="relative whitespace-nowrap shrink-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -117,12 +117,12 @@ export default function Navbar({
                   setDomesticOpen(prev => !prev);
                   setReligiousOpen(false);
                 }}
-                className={`flex items-center gap-1 transition cursor-pointer py-2 select-none ${
+                className={`flex items-center gap-1 transition cursor-pointer py-2 select-none whitespace-nowrap ${
                   activeTab === 'domestic' ? 'text-amber-400 font-extrabold' : 'text-white hover:text-amber-400'
                 }`}
               >
-                <span>السياحة الداخلية</span>
-                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${domesticOpen ? 'rotate-180 text-amber-400' : ''}`} />
+                <span className="whitespace-nowrap">السياحة الداخلية</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 shrink-0 ${domesticOpen ? 'rotate-180 text-amber-400' : ''}`} />
               </button>
 
               {/* Dropdown Menu - exact style from screenshot */}
@@ -164,7 +164,7 @@ export default function Navbar({
             </div>
 
             {/* 3. السياحة الدينية with click toggle */}
-            <div ref={religiousRef} className="relative">
+            <div ref={religiousRef} className="relative whitespace-nowrap shrink-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -172,12 +172,12 @@ export default function Navbar({
                   setReligiousOpen(prev => !prev);
                   setDomesticOpen(false);
                 }}
-                className={`flex items-center gap-1 transition cursor-pointer py-2 select-none ${
+                className={`flex items-center gap-1 transition cursor-pointer py-2 select-none whitespace-nowrap ${
                   activeTab === 'religious' ? 'text-amber-400 font-extrabold' : 'text-white hover:text-amber-400'
                 }`}
               >
-                <span>السياحة الدينية</span>
-                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${religiousOpen ? 'rotate-180 text-amber-400' : ''}`} />
+                <span className="whitespace-nowrap">السياحة الدينية</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 shrink-0 ${religiousOpen ? 'rotate-180 text-amber-400' : ''}`} />
               </button>
 
               {/* Dropdown Menu */}
@@ -217,7 +217,7 @@ export default function Navbar({
                 setDomesticOpen(false);
                 setReligiousOpen(false);
               }}
-              className={`hover:text-amber-400 transition cursor-pointer ${
+              className={`hover:text-amber-400 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'outbound' ? 'text-amber-400 font-extrabold' : 'text-white'
               }`}
             >
@@ -231,7 +231,7 @@ export default function Navbar({
                 setDomesticOpen(false);
                 setReligiousOpen(false);
               }}
-              className={`hover:text-amber-400 transition cursor-pointer ${
+              className={`hover:text-amber-400 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'flights' ? 'text-amber-400 font-extrabold' : 'text-white'
               }`}
             >
@@ -249,10 +249,10 @@ export default function Navbar({
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }, 100);
               }}
-              className="flex items-center gap-1.5 hover:text-amber-400 transition cursor-pointer text-white"
+              className="flex items-center gap-1.5 hover:text-amber-400 transition cursor-pointer text-white whitespace-nowrap shrink-0"
             >
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-              <span>فيديوهات ترفيهية</span>
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+              <span className="whitespace-nowrap">فيديوهات ترفيهية</span>
             </button>
 
           </nav>
@@ -280,13 +280,15 @@ export default function Navbar({
                 </button>
               )}
 
-              <div className="flex items-center gap-2 bg-white/10 py-1.5 px-3 rounded-xl border border-white/10">
+              <div className="flex items-center gap-2 bg-white/10 py-1.5 px-3 rounded-xl border border-white/10 shrink-0">
                 <div className="w-7 h-7 rounded-lg bg-amber-500 text-slate-900 flex items-center justify-center text-xs font-black">
                   {user.fullName ? user.fullName[0].toUpperCase() : 'U'}
                 </div>
                 <div className="hidden sm:block text-right">
-                  <p className="text-xs font-bold text-white leading-tight">{user.fullName}</p>
-                  <span className={`text-[10px] font-semibold ${user.role === 'Admin' ? 'text-purple-300' : 'text-amber-300'}`}>
+                  <p className="text-xs font-bold text-white leading-tight whitespace-nowrap">
+                    {user.fullName ? user.fullName.replace(/intrip/gi, 'Joura') : 'مستخدم'}
+                  </p>
+                  <span className={`text-[10px] font-semibold whitespace-nowrap ${user.role === 'Admin' ? 'text-purple-300' : 'text-amber-300'}`}>
                     {user.role === 'Admin' ? 'مدير النظام' : 'مسافر'}
                   </span>
                 </div>
