@@ -3,7 +3,8 @@ import {
   ShieldCheck, Plus, Trash2, Edit3, CheckCircle2, XCircle, Clock3, 
   DollarSign, Users, Calendar, MapPin, Tag, RefreshCw, X, Building2, 
   ListChecks, Image as ImageIcon, Sparkles, ChevronDown, ChevronUp, Star,
-  Eye, FileText, Check, AlertCircle, ArrowRight, Plane, Moon, Download, FileSpreadsheet
+  Eye, FileText, Check, AlertCircle, ArrowRight, Plane, Moon, Download, FileSpreadsheet,
+  Megaphone, Copy, Send, Search
 } from 'lucide-react';
 import { tripsApi, bookingsApi, statsApi } from '../api';
 import { getUmrahPackages, saveUmrahPackages, getHajjPackages, saveHajjPackages } from '../utils/umrahData';
@@ -52,6 +53,19 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
     badge: 'الأكثر طلباً',
     featuresText: "تأشيرة العمرة والباركود وتأمين طبي شامل\nتذاكر الطيران المباشر ذهاب وعودة\nانتقالات داخلية بأحدث الأتوبيسات VIP\nمزارات مكة المكرمة والمدينة المنورة كاملة\nمشرف ديني وإداري مرافق طوال الرحلة\nشنطة هدايا وكتيب الأدعية ومظلة المعتمر"
   });
+
+  // WhatsApp Offers / Broadcast Campaign State
+  const [showBroadcastModal, setShowBroadcastModal] = useState(false);
+  const [broadcastFilter, setBroadcastFilter] = useState('all'); // 'all' | 'confirmed' | 'pending'
+  const [broadcastTemplate, setBroadcastTemplate] = useState('discount'); // 'discount' | 'seasonal' | 'umrah' | 'custom'
+  const [broadcastCouponCode, setBroadcastCouponCode] = useState('JOURA2026');
+  const [broadcastDiscountValue, setBroadcastDiscountValue] = useState('250 ج.م');
+  const [broadcastCustomMessage, setBroadcastCustomMessage] = useState(
+    'أهلاً بحضرتك أ/ {اسم_العميل} 🌸\nيسعدنا في جورا ترافيل تقديم عرض خاص لحضرتك على رحلاتنا القادمة!\n🏷️ كود الخصم: {كود_الخصم}\n💰 قيمة الخصم: {قيمة_الخصم}\nاحجز الآن عبر موقعنا: {رابط_الموقع}'
+  );
+  const [sentBroadcastPhones, setSentBroadcastPhones] = useState(new Set());
+  const [copyFeedback, setCopyFeedback] = useState(false);
+  const [broadcastSearch, setBroadcastSearch] = useState('');
 
   // Trip form state
   const [formData, setFormData] = useState({
@@ -239,6 +253,131 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
 
     const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`;
     window.open(waUrl, '_blank');
+  };
+
+  // WhatsApp Broadcast & Offers Campaign Handlers
+  const getUniqueBroadcastRecipients = () => {
+    const map = new Map();
+    bookings.forEach((b) => {
+      if (!b.customerPhone) return;
+      let clean = String(b.customerPhone).replace(/\D/g, '');
+      if (clean.startsWith('0') && clean.length === 11) {
+        clean = '20' + clean.substring(1);
+      } else if (clean.length === 10 && clean.startsWith('1')) {
+        clean = '20' + clean;
+      }
+      if (clean.length < 9) return;
+
+      if (broadcastFilter === 'confirmed' && b.status !== 'Confirmed') return;
+      if (broadcastFilter === 'pending' && b.status !== 'Pending') return;
+
+      if (broadcastSearch.trim()) {
+        const query = broadcastSearch.toLowerCase().trim();
+        const nameMatch = (b.customerName || '').toLowerCase().includes(query);
+        const phoneMatch = (b.customerPhone || '').includes(query);
+        if (!nameMatch && !phoneMatch) return;
+      }
+
+      if (!map.has(clean)) {
+        map.set(clean, {
+          name: b.customerName || (isRtl ? 'عميلنا العزيز' : 'Valued Customer'),
+          phone: b.customerPhone,
+          cleanPhone: clean,
+          tripTitle: b.trip ? (translateTripTitle ? translateTripTitle(b.trip.title) : b.trip.title) : '',
+          status: b.status,
+          totalBookings: 1
+        });
+      } else {
+        const existing = map.get(clean);
+        existing.totalBookings += 1;
+      }
+    });
+    return Array.from(map.values());
+  };
+
+  const getBroadcastMessageForCustomer = (customer) => {
+    const siteUrl = 'https://joura-travel-zeta.vercel.app';
+    const name = customer.name || (isRtl ? 'عميلنا العزيز' : 'Valued Customer');
+    const coupon = broadcastCouponCode || 'JOURA2026';
+    const discountVal = broadcastDiscountValue || (isRtl ? '250 ج.م' : '250 EGP');
+
+    if (broadcastTemplate === 'discount') {
+      return isRtl
+        ? `أهلاً بحضرتك أ/ ${name} 🌸\nتحية طيبة من شركة جورا ترافيل (Joura Travel).\n\nتقديراً لثقتك واختيارك لنا، يسعدنا أن نهديك كود خصم حصري خاص بك:\n🏷️ كود الخصم: *${coupon}*\n💰 قيمة الخصم: *${discountVal}* على أي رحلة قادمة تختارها معنا!\n\nاستكشف عروض رحلاتنا المتاحة حالياً واحجز مباشرة:\n🌐 ${siteUrl}\n\nنتمنى لك دائماً أجمل الأوقات، ويسعدنا دائماً خدمتك! 😊`
+        : `Hello ${name} 🌸\nWarm greetings from Joura Travel.\n\nAs a token of appreciation for your loyalty, we are pleased to offer you an exclusive discount:\n🏷️ Coupon Code: *${coupon}*\n💰 Discount: *${discountVal}* off any upcoming trip!\n\nExplore all available trips and book online:\n🌐 ${siteUrl}\n\nWe look forward to welcoming you on your next trip! 😊`;
+    }
+
+    if (broadcastTemplate === 'seasonal') {
+      return isRtl
+        ? `أهلاً بحضرتك أ/ ${name} 🌊\nعروض وتخفيضات الإجازة وصلت من جورا ترافيل!\n\nجهزنالك أقوى رحلات الاستجمام والمغامرة:\n🏖️ شرم الشيخ ودهب (فنادق 5 نجوم ورحلات يخت فاخرة)\n🏜️ واحة سيوة وبحيرات الملح\n🏛️ الأقصر وأسوان وسحر بلاد النوبة\n\nخصومات خاصة جداً لمجموعات العائلات والأصدقاء!\nاحجز مكانك وتعرف على مواعيد الأفواج:\n🌐 ${siteUrl}\n\nأو تواصل معنا مباشرة لمعرفة كافة التفاصيل ✨`
+        : `Hello ${name} 🌊\nExciting vacation offers have arrived from Joura Travel!\n\nExplore Sharm El Sheikh, Dahab, Siwa Oasis, and Luxor & Aswan at special promotional rates!\n🌐 ${siteUrl}\n\nContact us directly for instant details and bookings ✨`;
+    }
+
+    if (broadcastTemplate === 'umrah') {
+      return isRtl
+        ? `أهلاً بحضرتك أ/ ${name} 🕋\nتقبل الله منا ومنكم صالح الأعمال، من جورا ترافيل للسياحة الدينية.\n\nيسرنا الإعلان عن فتح باب الحجز لرحلات *العمرة المباركة*:\n✨ فنادق 4 و 5 نجوم مباشرة على ساحة الحرم المكي والنبوي الشريف\n✈️ طيران مباشر بأفضل المواعيد\n📋 إشراف ديني وإداري متكامل طوال الرحلة\n\nتعرف على تفاصيل الباقات والأسعار:\n🌐 ${siteUrl}/religious\n\nيسعدنا تواصلك معنا لحجز موعد رحلتك المباركة 🤍`
+        : `Hello ${name} 🕋\nJoura Travel is pleased to announce the opening of registrations for *Umrah & Religious Tourism* packages.\n✨ 4 & 5-star hotels on the Holy Haram plaza\n✈️ Direct flights and comprehensive guidance\n\nView package details:\n🌐 ${siteUrl}/religious`;
+    }
+
+    // Custom template
+    let msg = broadcastCustomMessage || '';
+    msg = msg.replace(/{اسم_العميل}/g, name);
+    msg = msg.replace(/{كود_الخصم}/g, coupon);
+    msg = msg.replace(/{قيمة_الخصم}/g, discountVal);
+    msg = msg.replace(/{رابط_الموقع}/g, siteUrl);
+    return msg;
+  };
+
+  const handleSendSingleBroadcast = (customer) => {
+    const message = getBroadcastMessageForCustomer(customer);
+    const waUrl = `https://api.whatsapp.com/send?phone=${customer.cleanPhone}&text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank');
+    setSentBroadcastPhones(prev => new Set(prev).add(customer.cleanPhone));
+  };
+
+  const handleSendNextInQueue = () => {
+    const recipients = getUniqueBroadcastRecipients();
+    const nextUnsent = recipients.find(r => !sentBroadcastPhones.has(r.cleanPhone));
+    if (!nextUnsent) {
+      alert(isRtl ? 'تم إرسال العرض لجميع العملاء في القائمة الحالية بنجاح! 🎉' : 'All customers in this list have been messaged! 🎉');
+      return;
+    }
+    handleSendSingleBroadcast(nextUnsent);
+  };
+
+  const handleCopyAllPhones = () => {
+    const recipients = getUniqueBroadcastRecipients();
+    if (recipients.length === 0) {
+      alert(isRtl ? 'لا توجد أرقام هواتف لنسخها!' : 'No phone numbers to copy!');
+      return;
+    }
+    const numbersList = recipients.map(r => `+${r.cleanPhone}`).join('\n');
+    navigator.clipboard.writeText(numbersList);
+    setCopyFeedback(true);
+    setTimeout(() => setCopyFeedback(false), 2500);
+  };
+
+  const handleExportVCard = () => {
+    const recipients = getUniqueBroadcastRecipients();
+    if (recipients.length === 0) {
+      alert(isRtl ? 'لا توجد أرقام هواتف لتصديرها!' : 'No phone numbers to export!');
+      return;
+    }
+
+    let vcardContent = '';
+    recipients.forEach((r) => {
+      vcardContent += `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Joura - ${r.name}\r\nTEL;TYPE=CELL:+${r.cleanPhone}\r\nNOTE:عميل سابق لدى جورا ترافيل\r\nEND:VCARD\r\n`;
+    });
+
+    const blob = new Blob([vcardContent], { type: 'text/vcard;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `joura-clients-contacts-${new Date().toISOString().split('T')[0]}.vcf`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleDeleteTrip = async (id) => {
@@ -771,14 +910,25 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
             </div>
 
             {activeTab === 'bookings' && (
-              <button
-                onClick={handleExportBookingsToExcel}
-                className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 hover:shadow-lg transition cursor-pointer"
-                title={isRtl ? 'تصدير كشف كامل بجميع الحجوزات وبيانات المسافرين إلى ملف Excel' : 'Export all bookings to Excel'}
-              >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-100" />
-                <span>{isRtl ? 'تصدير الحجوزات إلى Excel (كشف شيت)' : 'Export to Excel (CSV)'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowBroadcastModal(true)}
+                  className="flex items-center gap-2 bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 hover:from-blue-800 hover:to-purple-800 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-indigo-700/20 hover:shadow-lg transition cursor-pointer"
+                  title={isRtl ? 'إرسال عروض وتخفيضات وكوبونات لجميع العملاء السابقين عبر واتساب' : 'Broadcast promotional offers to all previous customers via WhatsApp'}
+                >
+                  <Megaphone className="w-4 h-4 text-amber-300 animate-pulse" />
+                  <span>{isRtl ? '📢 حملات رسائل العروض (WhatsApp)' : '📢 Offers Campaign (WhatsApp)'}</span>
+                </button>
+
+                <button
+                  onClick={handleExportBookingsToExcel}
+                  className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 hover:shadow-lg transition cursor-pointer"
+                  title={isRtl ? 'تصدير كشف كامل بجميع الحجوزات وبيانات المسافرين إلى ملف Excel' : 'Export all bookings to Excel'}
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-100" />
+                  <span>{isRtl ? 'تصدير الحجوزات (Excel)' : 'Export to Excel'}</span>
+                </button>
+              </div>
             )}
 
             {activeTab === 'trips' && (
@@ -818,13 +968,22 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                       : `Live Bookings List (${bookings.length} bookings) - Ready to download to Excel for buses and room assignment`}
                   </span>
                 </div>
-                <button
-                  onClick={handleExportBookingsToExcel}
-                  className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{isRtl ? 'تحميل شيت Excel' : 'Download Excel Sheet'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => setShowBroadcastModal(true)}
+                    className="flex items-center gap-1.5 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+                  >
+                    <Megaphone className="w-3.5 h-3.5 text-amber-300" />
+                    <span>{isRtl ? 'حملات العروض والخصومات' : 'Broadcast Offers'}</span>
+                  </button>
+                  <button
+                    onClick={handleExportBookingsToExcel}
+                    className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isRtl ? 'تحميل شيت Excel' : 'Download Excel Sheet'}</span>
+                  </button>
+                </div>
               </div>
 
               <div className="overflow-x-auto">
@@ -1945,6 +2104,379 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
               </div>
 
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* WHATSAPP OFFERS & BROADCAST CAMPAIGN MODAL */}
+      {showBroadcastModal && (
+        <div 
+          onClick={() => setShowBroadcastModal(false)}
+          className={`fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex justify-center items-start p-3 sm:p-6 ${isRtl ? 'text-right' : 'text-left'} font-['Cairo',sans-serif]`}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl relative my-6 sm:my-10 animate-in fade-in zoom-in-95 duration-200"
+          >
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0a3871] via-[#104b91] to-indigo-950 text-white flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shadow-inner">
+                  <Megaphone className="w-6 h-6 text-amber-300 animate-pulse" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black flex items-center gap-2">
+                    <span>{isRtl ? 'حملات رسائل العروض والخصومات' : 'Offers & Discounts Campaign'}</span>
+                    <span className="bg-emerald-500/30 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full font-bold border border-emerald-400/30">
+                      WhatsApp Broadcast
+                    </span>
+                  </h3>
+                  <p className="text-blue-100 text-xs mt-0.5">
+                    {isRtl 
+                      ? 'إرسال عروض وتخفيضات وكوبونات لجميع العملاء الذين حجزوا معكِ مسبقاً'
+                      : 'Send promotional offers, discounts, and coupons to past customers on WhatsApp'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowBroadcastModal(false)}
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"
+              >
+                <X className="w-5 h-5 text-white" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-6">
+              {/* Quick Actions & Stats Bar */}
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-slate-500">{isRtl ? 'تصفية العملاء:' : 'Filter:'}</span>
+                  <button
+                    onClick={() => setBroadcastFilter('all')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      broadcastFilter === 'all'
+                        ? 'bg-[#0a3871] text-white shadow-xs'
+                        : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-200'
+                    }`}
+                  >
+                    {isRtl ? 'كل العملاء' : 'All'} ({bookings.length})
+                  </button>
+                  <button
+                    onClick={() => setBroadcastFilter('confirmed')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      broadcastFilter === 'confirmed'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-200'
+                    }`}
+                  >
+                    {isRtl ? 'المؤكدين فقط' : 'Confirmed'} ({bookings.filter(b => b.status === 'Confirmed').length})
+                  </button>
+                  <button
+                    onClick={() => setBroadcastFilter('pending')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      broadcastFilter === 'pending'
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-200'
+                    }`}
+                  >
+                    {isRtl ? 'قيد المراجعة' : 'Pending'} ({bookings.filter(b => b.status === 'Pending').length})
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={handleCopyAllPhones}
+                    className="flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 transition cursor-pointer"
+                    title={isRtl ? 'نسخ قائمة أرقام الهواتف لعمل قائمة رسائل جماعية في واتساب' : 'Copy phone list for WhatsApp broadcast'}
+                  >
+                    <Copy className="w-3.5 h-3.5 text-blue-600" />
+                    <span>{copyFeedback ? (isRtl ? '✅ تم النسخ!' : '✅ Copied!') : (isRtl ? 'نسخ كل الأرقام' : 'Copy All Numbers')}</span>
+                  </button>
+
+                  <button
+                    onClick={handleExportVCard}
+                    className="flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 transition cursor-pointer"
+                    title={isRtl ? 'تنزيل ملف جهات اتصال VCF لاستيراده على الموبايل في ثانية' : 'Export VCF contacts file for mobile'}
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>{isRtl ? 'تصدير جهات اتصال (VCF)' : 'Export Contacts (VCF)'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Grid: Message Customizer & Live Preview */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Left (or Right in RTL): Form & Templates */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      {isRtl ? '1. اختر نوع قالب العرض الترويجي:' : '1. Select Offer Template:'}
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBroadcastTemplate('discount')}
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+                          broadcastTemplate === 'discount'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20'
+                            : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        🏷️ {isRtl ? 'كود خصم حصري' : 'Discount Voucher'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBroadcastTemplate('seasonal')}
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+                          broadcastTemplate === 'seasonal'
+                            ? 'border-blue-500 bg-blue-50 text-blue-900 ring-2 ring-blue-500/20'
+                            : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        🌊 {isRtl ? 'عروض الإجازة' : 'Vacation Offers'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBroadcastTemplate('umrah')}
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+                          broadcastTemplate === 'umrah'
+                            ? 'border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-500/20'
+                            : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        🕋 {isRtl ? 'عمرة وحج' : 'Umrah & Hajj'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBroadcastTemplate('custom')}
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+                          broadcastTemplate === 'custom'
+                            ? 'border-purple-500 bg-purple-50 text-purple-900 ring-2 ring-purple-500/20'
+                            : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        ✍️ {isRtl ? 'رسالة مخصصة' : 'Custom'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Template specifics */}
+                  {broadcastTemplate === 'discount' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/50 p-3.5 rounded-2xl border border-emerald-100">
+                      <div>
+                        <label className="block text-[11px] font-bold text-emerald-900 mb-1">
+                          {isRtl ? 'كود الخصم (Coupon Code):' : 'Coupon Code:'}
+                        </label>
+                        <input
+                          type="text"
+                          value={broadcastCouponCode}
+                          onChange={(e) => setBroadcastCouponCode(e.target.value.toUpperCase())}
+                          placeholder="JOURA2026"
+                          className="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-mono font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-emerald-900 mb-1">
+                          {isRtl ? 'قيمة الخصم:' : 'Discount Value:'}
+                        </label>
+                        <input
+                          type="text"
+                          value={broadcastDiscountValue}
+                          onChange={(e) => setBroadcastDiscountValue(e.target.value)}
+                          placeholder="250 ج.م"
+                          className="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {broadcastTemplate === 'custom' && (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        {isRtl ? 'نص الرسالة المخصصة:' : 'Custom Message Text:'}
+                      </label>
+                      <textarea
+                        rows={5}
+                        value={broadcastCustomMessage}
+                        onChange={(e) => setBroadcastCustomMessage(e.target.value)}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 font-sans"
+                        placeholder={isRtl ? 'اكتب رسالتك هنا...' : 'Type your message here...'}
+                      />
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] text-slate-500">
+                        <span>{isRtl ? 'إدراج متغيرات تلقائية:' : 'Insert variables:'}</span>
+                        <button
+                          type="button"
+                          onClick={() => setBroadcastCustomMessage(prev => prev + ' {اسم_العميل}')}
+                          className="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded text-[10px] font-mono text-slate-700 cursor-pointer"
+                        >
+                          {'{اسم_العميل}'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBroadcastCustomMessage(prev => prev + ' {كود_الخصم}')}
+                          className="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded text-[10px] font-mono text-slate-700 cursor-pointer"
+                        >
+                          {'{كود_الخصم}'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBroadcastCustomMessage(prev => prev + ' {رابط_الموقع}')}
+                          className="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded text-[10px] font-mono text-slate-700 cursor-pointer"
+                        >
+                          {'{رابط_الموقع}'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right: WhatsApp Phone Preview */}
+                <div className="lg:col-span-5 bg-gradient-to-b from-[#e5ddd5] to-[#ece5dd] p-4 rounded-3xl border border-slate-300/80 shadow-inner flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-3 bg-[#075e54] text-white p-2.5 rounded-2xl shadow-xs">
+                      <WhatsAppIcon className="w-5 h-5 fill-white" />
+                      <div>
+                        <div className="text-xs font-bold leading-tight">Joura Travel - العروض والخصومات</div>
+                        <div className="text-[10px] text-emerald-200 leading-tight">معاينة الرسالة كما ستصل للعميل على واتساب</div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-3.5 rounded-2xl shadow-xs rounded-tr-none text-xs text-slate-800 whitespace-pre-line leading-relaxed border border-emerald-100">
+                      {getBroadcastMessageForCustomer({ name: 'أحمد محمود' })}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-black/5 flex items-center justify-between text-[11px] text-slate-600 font-semibold">
+                    <span>📱 إرسال مباشر برابط واتساب الرسمي</span>
+                    <span className="text-emerald-700 font-bold">100% مجاني بدون حظر</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom: Recipients Queue & Fast Dispatcher */}
+              <div className="border-t border-slate-200 pt-5 space-y-3">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                      <span>{isRtl ? 'قائمة العملاء المستهدفين' : 'Target Customer List'}</span>
+                      <span className="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold">
+                        {getUniqueBroadcastRecipients().length} {isRtl ? 'عميل' : 'clients'}
+                      </span>
+                      {sentBroadcastPhones.size > 0 && (
+                        <span className="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                          {isRtl ? `تم مراسلة ${sentBroadcastPhones.size}` : `${sentBroadcastPhones.size} messaged`}
+                        </span>
+                      )}
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      {isRtl 
+                        ? 'يمكنك الضغط على زر "إرسال للعميل التالي" للمراسلة المتتابعة أو الضغط مباشرة أمام أي عميل'
+                        : 'Click "Send Next" or message any customer directly'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={broadcastSearch}
+                        onChange={(e) => setBroadcastSearch(e.target.value)}
+                        placeholder={isRtl ? 'بحث بالاسم أو الهاتف...' : 'Search name/phone...'}
+                        className="px-3 py-1.5 pl-8 bg-slate-100 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 w-44"
+                      />
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSendNextInQueue}
+                      className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{isRtl ? '🚀 إرسال للعميل التالي في الطابور' : 'Send Next in Queue'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Table of customers */}
+                <div className="max-h-64 overflow-y-auto border border-slate-200 rounded-2xl">
+                  <table className={`w-full ${isRtl ? 'text-right' : 'text-left'} text-xs`}>
+                    <thead className="bg-slate-50 sticky top-0 text-slate-500 font-bold border-b border-slate-200">
+                      <tr>
+                        <th className="py-2.5 px-3">#</th>
+                        <th className="py-2.5 px-3">{isRtl ? 'العميل' : 'Customer'}</th>
+                        <th className="py-2.5 px-3">{isRtl ? 'رقم الهاتف' : 'Phone'}</th>
+                        <th className="py-2.5 px-3">{isRtl ? 'الرحلة السابقة' : 'Previous Trip'}</th>
+                        <th className="py-2.5 px-3">{isRtl ? 'حالة الإرسال' : 'Status'}</th>
+                        <th className="py-2.5 px-3 text-center">{isRtl ? 'إرسال العرض' : 'Action'}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {getUniqueBroadcastRecipients().map((customer, idx) => {
+                        const isSent = sentBroadcastPhones.has(customer.cleanPhone);
+                        return (
+                          <tr key={customer.cleanPhone} className={`hover:bg-slate-50 transition ${isSent ? 'bg-emerald-50/30' : ''}`}>
+                            <td className="py-2 px-3 font-mono text-slate-400">{idx + 1}</td>
+                            <td className="py-2 px-3 font-bold text-slate-800">{customer.name}</td>
+                            <td className="py-2 px-3 font-mono text-slate-600">{customer.phone}</td>
+                            <td className="py-2 px-3 text-slate-500 truncate max-w-xs">{customer.tripTitle || '—'}</td>
+                            <td className="py-2 px-3">
+                              {isSent ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                  <Check className="w-3 h-3" />
+                                  <span>{isRtl ? 'تم الإرسال' : 'Sent'}</span>
+                                </span>
+                              ) : (
+                                <span className="inline-block text-[11px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                                  {isRtl ? 'في الانتظار' : 'Pending'}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2 px-3 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleSendSingleBroadcast(customer)}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer ${
+                                  isSent
+                                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                                    : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
+                                }`}
+                                title={isRtl ? `إرسال العرض لـ ${customer.name} على واتساب` : `Send offer to ${customer.name}`}
+                              >
+                                <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
+                                <span>{isSent ? (isRtl ? 'إعادة إرسال' : 'Resend') : (isRtl ? 'إرسال العرض' : 'Send Offer')}</span>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {getUniqueBroadcastRecipients().length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="text-center py-8 text-slate-400">
+                            {isRtl ? 'لا توجد أرقام هواتف مسجلة تطابق التصفية الحالية' : 'No phone numbers found for this filter'}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2">
+              <div className="text-xs text-slate-500 font-medium">
+                💡 {isRtl ? 'نصيحة: يمكنك أيضاً تحميل ملف VCF لتظهر جهات الاتصال في هاتفك دفعة واحدة لإنشاء قائمة Broadcast مباشرة من واتساب' : 'Tip: You can also export the VCF file to create a native WhatsApp Broadcast list directly'}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowBroadcastModal(false)}
+                className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold text-xs cursor-pointer transition"
+              >
+                {isRtl ? 'إغلاق' : 'Close'}
+              </button>
+            </div>
           </div>
         </div>
       )}
