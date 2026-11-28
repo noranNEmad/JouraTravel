@@ -4,6 +4,7 @@ import {
   Sparkles, Compass, Plus, X, Heart, MessageCircle, Share2, 
   ChevronRight, ChevronLeft, Film, Eye, CheckCircle2
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const DEFAULT_ENTERTAINMENT_VIDEOS = [
   {
@@ -118,6 +119,7 @@ export default function EntertainmentVideosSection({
   facebookUrl = "https://www.facebook.com/profile.php?id=61591247588071&ref=PROFILE_EDIT_xav_ig_profile_page_web#",
   instagramUrl = "https://www.instagram.com/joura_travel/"
 }) {
+  const { isRtl, t } = useLanguage();
   const [videos, setVideos] = useState(() => {
     try {
       const saved = localStorage.getItem('joura_entertainment_videos_v5');
@@ -139,11 +141,11 @@ export default function EntertainmentVideosSection({
   const [newDescription, setNewDescription] = useState('');
 
   const categories = [
-    { id: 'all', label: 'كافة الفيديوهات والأنشطة' },
-    { id: 'featured', label: '⭐ ريلز الصفحة الرسمية' },
-    { id: 'marine', label: 'رحلات اليخت والبحر' },
-    { id: 'safari', label: 'سفاري ومغامرات' },
-    { id: 'family', label: 'ترفيه وعائلي' }
+    { id: 'all', label: t('videosTabAll') },
+    { id: 'featured', label: t('videosTabFeatured') },
+    { id: 'marine', label: t('videosTabMarine') },
+    { id: 'safari', label: t('videosTabSafari') },
+    { id: 'family', label: t('videosTabFamily') }
   ];
 
   const filteredVideos = activeCategory === 'all' 
@@ -197,7 +199,7 @@ export default function EntertainmentVideosSection({
   };
 
   return (
-    <section id="entertainment" className="py-20 bg-slate-900 text-white font-['Cairo',sans-serif] relative overflow-hidden text-right">
+    <section id="entertainment" className={`py-20 bg-slate-900 text-white font-['Cairo',sans-serif] relative overflow-hidden ${isRtl ? 'text-right' : 'text-left'}`}>
       
       {/* Decorative Background Elements */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl pointer-events-none" />
@@ -210,14 +212,14 @@ export default function EntertainmentVideosSection({
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-black text-[#d4af37] bg-white/5 border border-[#d4af37]/30 px-3.5 py-1.5 rounded-full mb-3 shadow-inner">
               <Film className="w-3.5 h-3.5 text-[#d4af37]" />
-              <span>فيديوهات وأجواء ترفيهية حية 🎥</span>
+              <span>{t('videosBadge')}</span>
             </div>
 
             <h2 className="text-3xl sm:text-4xl font-black text-white mb-2 leading-tight">
-              عيش أجواء الترفيه والمغامرة مع <span className="text-[#d4af37]">Joura Travel</span>
+              {t('videosTitle1')} <span className="text-[#d4af37]">Joura Travel</span>
             </h2>
             <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              شاهد لقطات وفيديوهات مسافرينا في رحلات اليخوت، سفاري البيتش باجي، الغوص في البلو هول، وأجمل اللحظات الترفيهية الموثقة على صفحتنا
+              {t('videosSubtitle')}
             </p>
           </div>
 
@@ -232,7 +234,7 @@ export default function EntertainmentVideosSection({
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
               </svg>
-              <span>فيديوهات البيدج</span>
+              <span>{t('videosPageBtn')}</span>
               <ExternalLink className="w-3 h-3 text-white/70" />
             </a>
 
@@ -243,7 +245,7 @@ export default function EntertainmentVideosSection({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:opacity-90 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer"
             >
-              <span>ريلز إنستجرام</span>
+              <span>{t('videosReelsBtn')}</span>
               <ExternalLink className="w-3 h-3 text-white/70" />
             </a>
 
@@ -251,10 +253,10 @@ export default function EntertainmentVideosSection({
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-[#d4af37] border border-[#d4af37]/40 font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer"
-              title="إضافة فيديو من صفحة فيسبوك أو إنستجرام"
+              title={isRtl ? "إضافة فيديو من صفحة فيسبوك أو إنستجرام" : "Add video from Facebook or Instagram"}
             >
               <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">إضافة فيديو</span>
+              <span className="hidden sm:inline">{t('videosAddBtn')}</span>
             </button>
           </div>
         </div>
@@ -343,14 +345,16 @@ export default function EntertainmentVideosSection({
         </div>
 
         {/* Bottom Callout Banner */}
-        <div className="mt-14 bg-gradient-to-r from-blue-950 via-[#071a33] to-slate-900 rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="text-right">
+        <div className={`mt-14 bg-gradient-to-r from-blue-950 via-[#071a33] to-slate-900 rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6 ${isRtl ? 'text-right' : 'text-left'}`}>
+          <div>
             <h4 className="font-black text-lg text-white mb-1 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-[#d4af37]" />
-              <span>هل تريد مشاهدة كواليس وتغطيات رحلاتنا اليومية؟</span>
+              <span>{isRtl ? 'هل تريد مشاهدة كواليس وتغطيات رحلاتنا اليومية؟' : 'Want to see behind-the-scenes & daily trip highlights?'}</span>
             </h4>
             <p className="text-xs text-slate-300 leading-relaxed max-w-xl">
-              ننشر يومياً ستوريز وفيديوهات حية من قلب مدن مصر الساحرة ومن رحلات العمرة وسفاري وادي جني وشواطئ شرم الشيخ ودهب.
+              {isRtl 
+                ? 'ننشر يومياً ستوريز وفيديوهات حية من قلب مدن مصر الساحرة ومن رحلات العمرة وسفاري وادي جني وشواطئ شرم الشيخ ودهب.'
+                : 'We post daily stories and live footage from Egypt destinations, Umrah journeys, desert safaris, and beach getaways.'}
             </p>
           </div>
 
@@ -361,7 +365,7 @@ export default function EntertainmentVideosSection({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-blue-600 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer"
             >
-              <span>متابعة صفحة الفيسبوك</span>
+              <span>{isRtl ? 'متابعة صفحة الفيسبوك' : 'Follow Facebook Page'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
@@ -370,7 +374,7 @@ export default function EntertainmentVideosSection({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:opacity-95 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer"
             >
-              <span>إنستجرام ريلز</span>
+              <span>{isRtl ? 'إنستجرام ريلز' : 'Instagram Reels'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>

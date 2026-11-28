@@ -7,8 +7,10 @@ import {
 import { bookingsApi } from '../api';
 import { sendTelegramNotification } from '../utils/telegramNotification';
 import ReviewsSection from './ReviewsSection';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function FlightsPage({ user }) {
+  const { isRtl, t } = useLanguage();
   // Form State
   const [requestType, setRequestType] = useState('roundTrip'); // 'oneWay' | 'roundTrip' | 'multiCity' | 'entryVisa' | 'visa'
   const [fromCity, setFromCity] = useState('');
@@ -38,11 +40,11 @@ export default function FlightsPage({ user }) {
   const [activeReviewDot, setActiveReviewDot] = useState(0);
 
   const requestTypeLabels = {
-    oneWay: 'طيران ذهاب فقط',
-    roundTrip: 'طيران ذهاب وعودة',
-    multiCity: 'طيران وجهات متعددة',
-    entryVisa: 'تأشيرة دخول',
-    visa: 'تأشيرة'
+    oneWay: isRtl ? 'طيران ذهاب فقط' : 'One-way Flight',
+    roundTrip: isRtl ? 'طيران ذهاب وعودة' : 'Round-trip Flight',
+    multiCity: isRtl ? 'طيران وجهات متعددة' : 'Multi-city Flight',
+    entryVisa: isRtl ? 'تأشيرة دخول' : 'Entry Visa',
+    visa: isRtl ? 'تأشيرة' : 'Visa'
   };
 
   const handleApplyCoupon = (e) => {
@@ -50,10 +52,10 @@ export default function FlightsPage({ user }) {
     if (!couponCode.trim()) return;
     if (couponCode.trim().toUpperCase() === 'JOURA10' || couponCode.trim().toUpperCase() === 'INTRIP10' || couponCode.trim().toUpperCase() === 'FLIGHT10') {
       setCouponApplied(true);
-      setCouponMessage('✓ تم تطبيق خصم 10% بنجاح على رسوم الخدمة!');
+      setCouponMessage(isRtl ? '✓ تم تطبيق خصم 10% بنجاح على رسوم الخدمة!' : '✓ 10% discount applied successfully on service fees!');
     } else {
       setCouponApplied(false);
-      setCouponMessage('كود الخصم غير صحيح أو منتهي الصلاحية');
+      setCouponMessage(isRtl ? 'كود الخصم غير صحيح أو منتهي الصلاحية' : 'Coupon code is invalid or expired');
     }
   };
 
@@ -192,7 +194,7 @@ tel:${phone}`;
   ];
 
   return (
-    <div className="bg-white min-h-screen text-right font-['Cairo',sans-serif]">
+    <div className={`bg-white min-h-screen ${isRtl ? 'text-right' : 'text-left'} font-['Cairo',sans-serif]`}>
       
       {/* 1. HERO HEADER (Matches screenshot) */}
       <section className="relative bg-[#0a3871] pt-14 pb-28 text-center text-white overflow-hidden shadow-inner">
@@ -201,7 +203,7 @@ tel:${phone}`;
         
         <div className="relative z-10 max-w-5xl mx-auto px-4">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black mb-6 tracking-tight flex items-center justify-center gap-3 flex-wrap">
-            <span className="text-white drop-shadow-md">الطيران والتأشيرات</span>
+            <span className="text-white drop-shadow-md">{t('flightsHeading')}</span>
             <span className="text-amber-400 font-['Poppins',sans-serif] drop-shadow-md">Flight and Visas</span>
           </h1>
 
@@ -277,7 +279,7 @@ tel:${phone}`;
               
               {/* Radio Group: نوع الطلب */}
               <div>
-                <label className="block font-bold text-slate-800 mb-2">نوع الطلب</label>
+                <label className="block font-bold text-slate-800 mb-2">{isRtl ? 'نوع الطلب' : 'Request Type'}</label>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-slate-700">
                   
                   <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -289,7 +291,7 @@ tel:${phone}`;
                       onChange={() => setRequestType('oneWay')}
                       className="w-4 h-4 text-[#0a3871] focus:ring-[#0a3871] cursor-pointer"
                     />
-                    <span>طيران ذهاب فقط</span>
+                    <span>{isRtl ? 'طيران ذهاب فقط' : 'One-way Flight'}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -301,7 +303,7 @@ tel:${phone}`;
                       onChange={() => setRequestType('roundTrip')}
                       className="w-4 h-4 text-[#0a3871] focus:ring-[#0a3871] cursor-pointer"
                     />
-                    <span>طيران ذهاب وعودة</span>
+                    <span>{isRtl ? 'طيران ذهاب وعودة' : 'Round-trip Flight'}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -313,7 +315,7 @@ tel:${phone}`;
                       onChange={() => setRequestType('multiCity')}
                       className="w-4 h-4 text-[#0a3871] focus:ring-[#0a3871] cursor-pointer"
                     />
-                    <span>طيران وجهات متعددة</span>
+                    <span>{isRtl ? 'طيران وجهات متعددة' : 'Multi-city Flight'}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -325,7 +327,7 @@ tel:${phone}`;
                       onChange={() => setRequestType('entryVisa')}
                       className="w-4 h-4 text-[#0a3871] focus:ring-[#0a3871] cursor-pointer"
                     />
-                    <span>تأشيرة دخول</span>
+                    <span>{isRtl ? 'تأشيرة دخول' : 'Entry Visa'}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -337,7 +339,7 @@ tel:${phone}`;
                       onChange={() => setRequestType('visa')}
                       className="w-4 h-4 text-[#0a3871] focus:ring-[#0a3871] cursor-pointer"
                     />
-                    <span>تأشيرة</span>
+                    <span>{isRtl ? 'تأشيرة' : 'Visa'}</span>
                   </label>
 
                 </div>
@@ -345,11 +347,11 @@ tel:${phone}`;
 
               {/* من * */}
               <div>
-                <label className="block font-bold text-slate-800 mb-1">من *</label>
+                <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'من *' : 'From *'}</label>
                 <input
                   type="text"
                   required={!requestType.toLowerCase().includes('visa')}
-                  placeholder="المدينة أو المطار"
+                  placeholder={isRtl ? "المدينة أو المطار" : "Departure City or Airport"}
                   value={fromCity}
                   onChange={(e) => setFromCity(e.target.value)}
                   className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871] focus:ring-1 focus:ring-[#0a3871]"
@@ -358,11 +360,11 @@ tel:${phone}`;
 
               {/* إلى * */}
               <div>
-                <label className="block font-bold text-slate-800 mb-1">إلى *</label>
+                <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'إلى *' : 'To *'}</label>
                 <input
                   type="text"
                   required
-                  placeholder="المدينة أو المطار أو الدولة المطلوبة للتأشيرة"
+                  placeholder={isRtl ? "المدينة أو المطار أو الدولة المطلوبة للتأشيرة" : "Arrival City, Airport or Visa Destination"}
                   value={toCity}
                   onChange={(e) => setToCity(e.target.value)}
                   className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871] focus:ring-1 focus:ring-[#0a3871]"
@@ -372,7 +374,7 @@ tel:${phone}`;
               {/* Two columns: تاريخ المغادرة * / تاريخ العودة */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-800 mb-1">تاريخ المغادرة *</label>
+                  <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'تاريخ المغادرة *' : 'Departure Date *'}</label>
                   <input
                     type="date"
                     required
@@ -384,7 +386,7 @@ tel:${phone}`;
 
                 <div>
                   <label className="block font-bold text-slate-800 mb-1">
-                    تاريخ العودة {requestType === 'oneWay' && '(غير مطلوب للذهاب فقط)'}
+                    {isRtl ? `تاريخ العودة ${requestType === 'oneWay' ? '(غير مطلوب للذهاب فقط)' : ''}` : `Return Date ${requestType === 'oneWay' ? '(Not required for one-way)' : ''}`}
                   </label>
                   <input
                     type="date"
@@ -401,11 +403,11 @@ tel:${phone}`;
               {/* Two columns: الاسم * / رقم الهاتف * */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-800 mb-1">الاسم *</label>
+                  <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'الاسم بالكامل *' : 'Full Name *'}</label>
                   <input
                     type="text"
                     required
-                    placeholder="Name"
+                    placeholder={isRtl ? "اكتب الاسم ثلاثي كما في جواز السفر" : "Full name as in passport"}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -413,11 +415,11 @@ tel:${phone}`;
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-800 mb-1">رقم الهاتف *</label>
+                  <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'رقم الهاتف (واتساب) *' : 'Phone Number (WhatsApp) *'}</label>
                   <input
                     type="tel"
                     required
-                    placeholder="Phone number"
+                    placeholder="01xxxxxxxxx"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -427,13 +429,13 @@ tel:${phone}`;
 
               {/* عدد الأفراد * */}
               <div>
-                <label className="block font-bold text-slate-800 mb-1">عدد الأفراد *</label>
+                <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'عدد الأفراد (بالغين) *' : 'Number of Adults *'}</label>
                 <input
                   type="number"
                   min="1"
                   max="50"
                   required
-                  placeholder="Adults"
+                  placeholder={isRtl ? "عدد البالغين" : "Adults Count"}
                   value={adultsCount}
                   onChange={(e) => setAdultsCount(Math.max(1, Number(e.target.value)))}
                   className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -443,12 +445,12 @@ tel:${phone}`;
               {/* Two columns: الأطفال / الرضع */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-800 mb-1">الأطفال</label>
+                  <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'الأطفال' : 'Children'}</label>
                   <input
                     type="number"
                     min="0"
                     max="20"
-                    placeholder="من 2 إلى 11 سنة"
+                    placeholder={isRtl ? "من 2 إلى 11 سنة" : "2 to 11 years"}
                     value={childrenCount || ''}
                     onChange={(e) => setChildrenCount(Math.max(0, Number(e.target.value)))}
                     className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -456,12 +458,12 @@ tel:${phone}`;
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-800 mb-1">الرضع</label>
+                  <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'الرضع' : 'Infants'}</label>
                   <input
                     type="number"
                     min="0"
                     max="10"
-                    placeholder="من 0 إلى 2 سنة"
+                    placeholder={isRtl ? "من 0 إلى سنتين" : "0 to 2 years"}
                     value={infantsCount || ''}
                     onChange={(e) => setInfantsCount(Math.max(0, Number(e.target.value)))}
                     className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -471,10 +473,10 @@ tel:${phone}`;
 
               {/* تفاصيل إضافية */}
               <div>
-                <label className="block font-bold text-slate-800 mb-1">تفاصيل إضافية</label>
+                <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'تفاصيل إضافية' : 'Additional Request Details'}</label>
                 <textarea
                   rows={3}
-                  placeholder="Tell us about some of your request notes / airline preferences..."
+                  placeholder={isRtl ? "أخبرنا بأي تفاصيل أو شركة طيران مفضلة أو ملاحظات..." : "Tell us about airline preferences, flight times, or luggage notes..."}
                   value={additionalDetails}
                   onChange={(e) => setAdditionalDetails(e.target.value)}
                   className="w-full p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -483,11 +485,11 @@ tel:${phone}`;
 
               {/* قسيمة الخصم */}
               <div>
-                <label className="block font-bold text-slate-800 mb-1">قسيمة الخصم</label>
+                <label className="block font-bold text-slate-800 mb-1">{isRtl ? 'قسيمة الخصم' : 'Discount Promo Code'}</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Enter coupon code if you have"
+                    placeholder={isRtl ? "أدخل كود الخصم (مثال: JOURA10)" : "Enter promo code (e.g. JOURA10)"}
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
                     className="flex-1 p-3 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0a3871]"
@@ -497,7 +499,7 @@ tel:${phone}`;
                     onClick={handleApplyCoupon}
                     className="bg-[#0a3871] hover:bg-[#072a56] text-white px-5 py-3 rounded-xl font-bold cursor-pointer transition"
                   >
-                    تطبيق
+                    {isRtl ? 'تطبيق' : 'Apply'}
                   </button>
                 </div>
                 {couponMessage && (
@@ -512,9 +514,9 @@ tel:${phone}`;
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-48 bg-[#0a3871] hover:bg-[#072a56] text-white font-bold text-sm py-3 rounded-xl shadow-lg transition duration-200 cursor-pointer disabled:opacity-50"
+                  className="w-56 bg-[#0a3871] hover:bg-[#072a56] text-white font-bold text-sm py-3 rounded-xl shadow-lg transition duration-200 cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? 'جاري الإرسال...' : 'Book now'}
+                  {submitting ? (isRtl ? 'جاري الإرسال...' : 'Submitting...') : (isRtl ? 'إرسال طلب الحجز والتسعير' : 'Submit Booking Request')}
                 </button>
               </div>
 

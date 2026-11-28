@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Umbrella, Snowflake, Gift, ArrowLeft, ArrowDown, Sparkles, 
+  Umbrella, Snowflake, Gift, ArrowLeft, ArrowRight, ArrowDown, Sparkles, 
   Filter, CheckCircle2, MapPin, Clock 
 } from 'lucide-react';
 import TripCard from './TripCard';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function DomesticPage({ trips, onSelectTrip, initialSeason = null }) {
+  const { isRtl, t } = useLanguage();
   const [selectedSeason, setSelectedSeason] = useState(initialSeason);
+  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
     if (initialSeason) {
@@ -65,35 +68,35 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
         : trips;
 
   const currentTitle = selectedSeason === 'summer' 
-    ? 'رحلات الصيف والمصايف (دهب، شرم الشيخ، الغردقة)'
+    ? (isRtl ? 'رحلات الصيف والمصايف (دهب، شرم الشيخ، الغردقة)' : 'Summer & Beach Trips (Dahab, Sharm, Hurghada)')
     : selectedSeason === 'winter'
-      ? 'رحلات الشتاء والدفء (سيوة، أسوان، النوبة، سفاري)'
+      ? (isRtl ? 'رحلات الشتاء والدفء (سيوة، أسوان، النوبة، سفاري)' : 'Winter & Warmth (Siwa, Aswan, Nubia, Safari)')
       : selectedSeason === 'eid'
-        ? 'باقات وعروض رحلات إجازة العيد'
-        : 'جميع رحلات السياحة الداخلية المتاحة';
+        ? (isRtl ? 'باقات وعروض رحلات إجازة العيد' : 'Holiday & Eid Vacation Deals')
+        : (isRtl ? 'جميع رحلات السياحة الداخلية المتاحة' : 'All Available Domestic Egypt Trips');
 
   return (
-    <div className="bg-white min-h-screen py-10 text-right font-['Cairo',sans-serif]">
+    <div className={`bg-white min-h-screen py-10 ${isRtl ? 'text-right' : 'text-left'} font-['Cairo',sans-serif]`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Page Title & Breadcrumb */}
         <div className="mb-10 text-center">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0a3871] bg-blue-50 px-3.5 py-1 rounded-full mb-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>السياحة الداخلية في مصر</span>
+            <span>{t('domesticHeading')}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-[#0a3871]">
-            اختر نوع وموسم رحلتك
+            {isRtl ? 'اختر نوع وموسم رحلتك' : 'Choose Your Travel Season'}
           </h1>
           <p className="text-slate-500 text-sm mt-2 max-w-xl mx-auto">
-            اضغط على أي موسم من المواسم الثلاثة لاستعراض وحجز رحلاتك بأسعار تنافسية وبرامج متكاملة
+            {t('domesticSubheading')}
           </p>
         </div>
 
-        {/* 3 Main Season Cards - Matching the exact In-Trip design */}
+        {/* 3 Main Season Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           
-          {/* Card 1: رحلات الصيف (Right in RTL) */}
+          {/* Card 1: Summer */}
           <div 
             onClick={() => handleSeasonClick('summer')}
             className={`relative rounded-2xl border-2 ${
@@ -102,8 +105,7 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
                 : 'border-[#0a3871] hover:border-amber-500 hover:shadow-xl'
             } bg-white p-8 sm:p-10 flex flex-col items-center justify-between text-center transition-all duration-300 cursor-pointer group transform hover:-translate-y-1`}
           >
-            {/* Exclusive Tag */}
-            <div className="absolute top-0 right-0 bg-[#008a20] text-white text-[10px] font-black tracking-wider px-3.5 py-1 rounded-tr-xl rounded-bl-xl uppercase shadow-xs">
+            <div className={`absolute top-0 ${isRtl ? 'right-0 rounded-tr-xl rounded-bl-xl' : 'left-0 rounded-tl-xl rounded-br-xl'} bg-[#008a20] text-white text-[10px] font-black tracking-wider px-3.5 py-1 uppercase shadow-xs`}>
               EXCLUSIVE
             </div>
 
@@ -112,9 +114,11 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
                 <Umbrella className="w-10 h-10 stroke-[1.8]" />
               </div>
               <h3 className="text-2xl font-black text-[#0a3871] mt-5 mb-1 group-hover:text-amber-600 transition">
-                رحلات الصيف
+                {isRtl ? 'رحلات الصيف' : 'Summer Holidays'}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">دهب، شرم الشيخ، الغردقة، مرسى علم</p>
+              <p className="text-xs text-slate-400 font-medium">
+                {isRtl ? 'دهب، شرم الشيخ، الغردقة، مرسى علم' : 'Dahab, Sharm, Hurghada, Marsa Alam'}
+              </p>
             </div>
 
             <button
@@ -122,12 +126,12 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
               onClick={(e) => { e.stopPropagation(); handleSeasonClick('summer'); }}
               className="w-full max-w-[200px] bg-gradient-to-r from-[#0052cc] to-[#0a3871] hover:from-[#0a3871] hover:to-[#0052cc] text-white font-black py-3 px-6 rounded-xl shadow-md shadow-blue-900/20 text-sm transition transform group-hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>خطط رحلتك</span>
-              <ArrowLeft className="w-4 h-4" />
+              <span>{isRtl ? 'خطط رحلتك' : 'Plan Trip'}</span>
+              <ArrowIcon className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Card 2: رحلات الشتاء (Middle) */}
+          {/* Card 2: Winter */}
           <div 
             onClick={() => handleSeasonClick('winter')}
             className={`relative rounded-2xl border-2 ${
@@ -141,9 +145,11 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
                 <Snowflake className="w-10 h-10 stroke-[1.8]" />
               </div>
               <h3 className="text-2xl font-black text-[#0a3871] mt-5 mb-1 group-hover:text-amber-600 transition">
-                رحلات الشتاء
+                {isRtl ? 'رحلات الشتاء' : 'Winter & Nile Trips'}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">سيوة، الأقصر وأسوان، النوبة، الفيوم</p>
+              <p className="text-xs text-slate-400 font-medium">
+                {isRtl ? 'سيوة، أسوان، الأقصر، الفيوم' : 'Siwa, Aswan, Luxor, Fayoum'}
+              </p>
             </div>
 
             <button
@@ -151,12 +157,12 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
               onClick={(e) => { e.stopPropagation(); handleSeasonClick('winter'); }}
               className="w-full max-w-[200px] bg-gradient-to-r from-[#0052cc] to-[#0a3871] hover:from-[#0a3871] hover:to-[#0052cc] text-white font-black py-3 px-6 rounded-xl shadow-md shadow-blue-900/20 text-sm transition transform group-hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>خطط رحلتك</span>
-              <ArrowLeft className="w-4 h-4" />
+              <span>{isRtl ? 'خطط رحلتك' : 'Plan Trip'}</span>
+              <ArrowIcon className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Card 3: رحلات العيد (Left in RTL) */}
+          {/* Card 3: Eid & Holidays */}
           <div 
             onClick={() => handleSeasonClick('eid')}
             className={`relative rounded-2xl border-2 ${
@@ -170,9 +176,11 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
                 <Gift className="w-10 h-10 stroke-[1.8]" />
               </div>
               <h3 className="text-2xl font-black text-[#0a3871] mt-5 mb-1 group-hover:text-amber-600 transition">
-                رحلات العيد
+                {isRtl ? 'رحلات العيد' : 'Holiday & Eid Trips'}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">باقات إجازات عيد الفطر وعيد الأضحى</p>
+              <p className="text-xs text-slate-400 font-medium">
+                {isRtl ? 'إجازات الأعياد وعطلات نهاية الأسبوع' : 'Long weekends and holiday getaways'}
+              </p>
             </div>
 
             <button
@@ -180,68 +188,42 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
               onClick={(e) => { e.stopPropagation(); handleSeasonClick('eid'); }}
               className="w-full max-w-[200px] bg-gradient-to-r from-[#0052cc] to-[#0a3871] hover:from-[#0a3871] hover:to-[#0052cc] text-white font-black py-3 px-6 rounded-xl shadow-md shadow-blue-900/20 text-sm transition transform group-hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>خطط رحلتك</span>
-              <ArrowLeft className="w-4 h-4" />
+              <span>{isRtl ? 'خطط رحلتك' : 'Plan Trip'}</span>
+              <ArrowIcon className="w-4 h-4" />
             </button>
           </div>
 
         </div>
 
-        {/* Indicator Callout Banner */}
-        <div className="bg-gradient-to-r from-blue-50 via-amber-50 to-blue-50 border border-[#0a3871]/20 rounded-2xl p-4 mb-10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />
-            <span className="font-bold text-xs sm:text-sm text-[#0a3871]">
-              {selectedSeason 
-                ? `أنت تتصفح حالياً: ${currentTitle}`
-                : 'اضغط على أي كرت بالأعلى للتصفية، أو استعرض كل الرحلات بالأسفل مباشرة'}
-            </span>
-          </div>
-
-          <button
-            onClick={scrollToTrips}
-            className="flex items-center gap-1.5 text-xs font-black text-amber-700 hover:text-amber-800 bg-white px-3 py-1.5 rounded-lg shadow-xs border border-amber-200 transition cursor-pointer"
-          >
-            <span>الانتقال للرحلات</span>
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-          </button>
-        </div>
-
-        {/* Trips Catalog for Selected Season */}
-        <div id="season-trips" className="pt-8 border-t border-slate-200 scroll-mt-24">
+        {/* Trips Display Section */}
+        <div id="season-trips" className="pt-8 border-t border-slate-100">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             <div>
-              <span className="text-amber-600 text-xs font-bold">البرامج والحجوزات المتاحة</span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">{currentTitle}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">اضغط على "تفاصيل وحجز" على أي رحلة للاطلاع على البرنامج اليومي والحجز الفوري</p>
+              <h2 className="text-2xl font-black text-slate-900">{currentTitle}</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                {isRtl ? `عرض ${displayedTrips.length} رحلة متاحة للحجز المباشر` : `Showing ${displayedTrips.length} trips available for booking`}
+              </p>
             </div>
 
             {selectedSeason && (
               <button
                 onClick={() => setSelectedSeason(null)}
-                className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold transition cursor-pointer border border-slate-200"
+                className="text-xs text-amber-600 hover:text-amber-700 font-bold bg-amber-50 px-3.5 py-1.5 rounded-xl border border-amber-200 transition cursor-pointer"
               >
-                إظهار كل الرحلات
+                {isRtl ? 'عرض كل الرحلات بدون تصفية' : 'Show All Trips'}
               </button>
             )}
           </div>
 
-          {displayedTrips.length === 0 ? (
-            <div className="py-20 text-center text-slate-400 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-              <p className="text-base font-bold text-slate-700">لا توجد رحلات مسجلة في هذا القسم حالياً</p>
-              <p className="text-xs mt-1">يمكن لمدير النظام (Admin) إضافة رحلات جديدة من لوحة التحكم</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {displayedTrips.map((trip) => (
-                <TripCard
-                  key={trip.id}
-                  trip={trip}
-                  onSelectTrip={onSelectTrip}
-                />
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {displayedTrips.map((trip) => (
+              <TripCard 
+                key={trip.id} 
+                trip={trip} 
+                onSelectTrip={onSelectTrip} 
+              />
+            ))}
+          </div>
         </div>
 
       </div>

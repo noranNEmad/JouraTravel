@@ -1,17 +1,20 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function DestinationsSection({ destinations, onSelectDestination }) {
+  const { isRtl, t, translateDestName } = useLanguage();
+
   return (
-    <section id="destinations-section" className="py-16 bg-slate-50">
+    <section id="destinations-section" className={`py-16 bg-slate-50 ${isRtl ? 'text-right' : 'text-left'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 gap-4">
           <div>
-            <span className="text-amber-600 text-xs font-bold uppercase tracking-wider">استكشف الوجهات</span>
-            <h2 className="text-3xl font-black text-slate-900 mt-1">أشهر المدن والوجهات السياحية</h2>
+            <span className="text-amber-600 text-xs font-bold uppercase tracking-wider">{t('destBadge')}</span>
+            <h2 className="text-3xl font-black text-slate-900 mt-1">{t('destTitle')}</h2>
           </div>
           <p className="text-slate-500 text-sm max-w-md mt-2 sm:mt-0">
-            اختر وجهتك المفضلة وتصفح كافة الرحلات المتاحة ببرامج شاملة وأسعار مميزة
+            {t('destSubtitle')}
           </p>
         </div>
 
@@ -32,9 +35,9 @@ export default function DestinationsSection({ destinations, onSelectDestination 
               <div className="absolute bottom-0 inset-x-0 p-4 text-white">
                 <div className="flex items-center gap-1 text-amber-400 text-xs font-medium mb-1">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>مصر</span>
+                  <span>{t('egypt')}</span>
                 </div>
-                <h3 className="text-lg font-black">{dest.name}</h3>
+                <h3 className="text-lg font-black">{translateDestName(dest.name)}</h3>
                 <p className="text-[11px] text-slate-300 line-clamp-1 mt-0.5">{dest.description}</p>
               </div>
             </div>

@@ -1,28 +1,30 @@
 import React, { useState } from 'react';
 import { Star, ThumbsUp, ExternalLink, ZoomIn, X, CheckCircle, MessageSquare } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ReviewsSection({ 
-  facebookUrl = "https://www.facebook.com/photo?fbid=122125994151374919&set=pcb.122125994229374919",
-  title = "آراء عملائنا ومسافرينا",
-  subtitle = "لقطات وتقييمات موثقة بالكامل من صفحة Joura Travel الرسمية على فيسبوك"
+  facebookUrl = "https://www.facebook.com/photo?fbid=122125994151374919&set=pcb.122125994229374919"
 }) {
+  const { isRtl, t } = useLanguage();
   const [activeImageModal, setActiveImageModal] = useState(null);
 
   const reviewItems = [
     {
       id: 1,
-      title: "منشور آراء العملاء على فيسبوك",
-      badge: "تقييمات موثقة بالصورة",
+      title: isRtl ? "منشور آراء العملاء على فيسبوك" : "Customer Reviews Post on Facebook",
+      badge: isRtl ? "تقييمات موثقة بالصورة" : "Photo Documented Reviews",
       image: "/reviews/review-1.jpg",
-      description: "آراء وتجارب حقيقية لمسافرينا (أحمد طارق ومحمود الراوي) كما نُشرت على صفحة فيسبوك",
-      highlight: "كل حاجة 10/10 .. باصات مريحة وتنظيم واحترافية عالية"
+      description: isRtl 
+        ? "آراء وتجارب حقيقية لمسافرينا (أحمد طارق ومحمود الراوي) كما نُشرت على صفحة فيسبوك"
+        : "Authentic experiences from our travelers (Ahmed Tarek & Mahmoud El-Rawy) on Facebook",
+      highlight: isRtl ? "كل حاجة 10/10 .. باصات مريحة وتنظيم واحترافية عالية" : "Everything was 10/10 .. comfortable buses and great organization"
     },
     {
       id: 2,
-      title: "غلاف آراء المسافرين الرسمية",
+      title: isRtl ? "غلاف آراء المسافرين الرسمية" : "Official Traveler Testimonials",
       badge: "Joura Testimonials",
       image: "/reviews/review-2.jpg",
-      description: "سلسلة تقييمات عملاء جورا ترافيل - Travel with Intention",
+      description: isRtl ? "سلسلة تقييمات عملاء جورا ترافيل - Travel with Intention" : "Joura Travel Reviews Series - Travel with Intention",
       highlight: "What Our Customers Say About Us?"
     }
   ];
@@ -31,40 +33,40 @@ export default function ReviewsSection({
     {
       id: 'ahmed',
       author: 'Ahmed Tarek',
-      relationship: 'recommends Joura Travel',
+      relationship: isRtl ? 'يوصي بـ Joura Travel' : 'recommends Joura Travel',
       rating: 5,
-      date: '31 يوليو',
+      date: isRtl ? '31 يوليو' : 'July 31',
       text: 'I had an amazing experience with Joura Travel! From the very beginning, everything was handled professionally and smoothly. The team was responsive, organized, and genuinely cared about making the trip enjoyable. Their attention to detail, excellent customer service, and commitment to quality truly set them apart. Everything went exactly as promised!',
       lang: 'en'
     },
     {
       id: 'mahmoud',
       author: 'Mahmoud El-Rawy',
-      relationship: 'recommends Joura Travel',
+      relationship: isRtl ? 'يوصي بـ Joura Travel' : 'recommends Joura Travel',
       rating: 5,
-      date: 'منذ فترة',
-      text: 'بجد شكراً جداً على التنظيم الأكثر من رائع، من المرات القليلة اللي طلعت فيها مع شركة بالتنظيم و الإحترافية دي.. بداية من الإستفسار و الحجز لحد ما خلصنا الرحلة كل حاجة 10/10 👌 الباصات كانت نضيفة ومريحة جداً، الفندق جميل جداً، وسهولة تنسيق وحجز الرحلات الداخلية كان أكثر من رائع!',
-      lang: 'ar'
+      date: isRtl ? 'منذ فترة' : 'Recent',
+      text: isRtl 
+        ? 'بجد شكراً جداً على التنظيم الأكثر من رائع، من المرات القليلة اللي طلعت فيها مع شركة بالتنظيم و الإحترافية دي.. بداية من الإستفسار و الحجز لحد ما خلصنا الرحلة كل حاجة 10/10 👌 الباصات كانت نضيفة ومريحة جداً، الفندق جميل جداً، وسهولة تنسيق وحجز الرحلات الداخلية كان أكثر من رائع!'
+        : 'Big thanks for the exceptional organization! One of the few times I traveled with a company of such professionalism. From booking inquiry until return, everything was 10/10. Clean comfortable coaches, lovely hotel, and smooth scheduling!',
+      lang: isRtl ? 'ar' : 'en'
     }
   ];
 
   return (
-    <section className="py-16 bg-gradient-to-b from-slate-50 via-white to-slate-50 border-t border-slate-200 text-right font-['Cairo',sans-serif]">
+    <section className={`py-16 bg-gradient-to-b from-slate-50 via-white to-slate-50 border-t border-slate-200 ${isRtl ? 'text-right' : 'text-left'} font-['Cairo',sans-serif]`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0a2240] bg-blue-50 border border-blue-200/60 px-4 py-1.5 rounded-full mb-3 shadow-sm">
             <ThumbsUp className="w-3.5 h-3.5 text-[#1877F2] fill-[#1877F2]" />
-            <span>آراء وتجارب حقيقية 100% موثقة</span>
+            <span>{t('reviewsBadge')}</span>
           </div>
-
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-            {title}
+          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mb-3">
+            {t('reviewsTitle')}
           </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-[#d4af37] via-amber-400 to-[#d4af37] mx-auto rounded-full mb-3" />
-          <p className="text-slate-600 text-xs sm:text-sm">
-            {subtitle}
+          <p className="text-slate-600 text-sm max-w-xl mx-auto leading-relaxed">
+            {t('reviewsSubtitle')}
           </p>
         </div>
 
@@ -84,10 +86,10 @@ export default function ReviewsSection({
                 </div>
                 <div>
                   <h3 className="font-black text-sm text-slate-900 flex items-center gap-1.5">
-                    <span>منشور تقييمات العملاء الأصلي</span>
+                    <span>{isRtl ? 'منشور تقييمات العملاء الأصلي' : 'Original Customer Reviews Post'}</span>
                     <CheckCircle className="w-4 h-4 text-[#1877F2] fill-blue-100" />
                   </h3>
-                  <span className="text-[11px] text-slate-500">مأخوذ مباشرة من صفحة Joura Travel الرسمية</span>
+                  <span className="text-[11px] text-slate-500">{isRtl ? 'مأخوذ مباشرة من صفحة Joura Travel الرسمية' : 'Directly from Joura Travel official page'}</span>
                 </div>
               </div>
 
@@ -95,11 +97,11 @@ export default function ReviewsSection({
                 <button
                   type="button"
                   onClick={() => setActiveImageModal('/reviews/review-1.jpg')}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition"
-                  title="تكبير الصورة"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                  title={isRtl ? "تكبير الصورة" : "Zoom Image"}
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
-                  <span>تكبير</span>
+                  <span>{isRtl ? 'تكبير' : 'Zoom'}</span>
                 </button>
               </div>
             </div>
@@ -249,7 +251,7 @@ export default function ReviewsSection({
 
                   <div className="mt-2 text-left">
                     <span className="text-[10px] font-bold text-[#1877F2] group-hover:underline inline-flex items-center gap-1">
-                      <span>عرض في البوست الأصلي</span>
+                      <span>{isRtl ? 'عرض في البوست الأصلي' : 'View Original Post'}</span>
                       <ExternalLink className="w-2.5 h-2.5" />
                     </span>
                   </div>
@@ -272,10 +274,10 @@ export default function ReviewsSection({
             </div>
 
             <h3 className="text-lg sm:text-xl font-black mb-2">
-              تابع آراء وتجارب المسافرين الحية على فيسبوك
+              {t('reviewsFacebookNotice')}
             </h3>
             <p className="text-xs sm:text-sm text-blue-100 mb-6 leading-relaxed">
-              انقر على الزر أدناه للانتقال مباشرة إلى بوست التقييمات على صفحة فيسبوك الرسمية والتفاعل ومشاركة تجربتك
+              {t('reviewsFacebookDesc')}
             </p>
 
             <a
@@ -284,7 +286,7 @@ export default function ReviewsSection({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 bg-[#1877F2] hover:bg-[#166fe5] text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
-              <span>فتح البوست على صفحة فيسبوك الآن</span>
+              <span>{t('reviewsFacebookBtn')}</span>
               <ExternalLink className="w-4 h-4" />
             </a>
           </div>
@@ -303,7 +305,9 @@ export default function ReviewsSection({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 bg-slate-950 text-white border-b border-white/10">
-              <span className="font-bold text-xs sm:text-sm text-[#d4af37]">معاينة الصورة بالحجم الكامل</span>
+              <span className="font-bold text-xs sm:text-sm text-[#d4af37]">
+                {isRtl ? 'معاينة الصورة بالحجم الكامل' : 'Full Size Photo Preview'}
+              </span>
               <div className="flex items-center gap-3">
                 <a
                   href={facebookUrl}
@@ -311,7 +315,7 @@ export default function ReviewsSection({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 bg-[#1877F2] hover:bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition"
                 >
-                  <span>عرض المنشور على فيسبوك</span>
+                  <span>{isRtl ? 'عرض المنشور على فيسبوك' : 'View Post on Facebook'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <button

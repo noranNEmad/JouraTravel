@@ -8,8 +8,10 @@ import { getUmrahPackages, getHajjPackages } from '../utils/umrahData';
 import { bookingsApi } from '../api';
 import { sendTelegramNotification } from '../utils/telegramNotification';
 import ReviewsSection from './ReviewsSection';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ReligiousPage({ onBookTrip, user, activeType = 'umrah', onTypeChange }) {
+  const { isRtl, t } = useLanguage();
   const [currentType, setCurrentType] = useState(activeType); // 'umrah' | 'hajj'
   const [packages, setPackages] = useState(activeType === 'hajj' ? getHajjPackages() : getUmrahPackages());
   const [selectedPackage, setSelectedPackage] = useState(packages[0]);
@@ -298,7 +300,7 @@ tel:${phone}`;
               }`}
             >
               <Moon className="w-4 h-4 fill-current" />
-              <span>برامج رحلات العمرة</span>
+              <span>{t('tabUmrahBtn')}</span>
             </button>
             <button
               type="button"
@@ -310,15 +312,15 @@ tel:${phone}`;
               }`}
             >
               <Tent className="w-4 h-4" />
-              <span>رحلات الحج 1447هـ</span>
+              <span>{t('tabHajjBtn')}</span>
             </button>
           </div>
 
           {/* Golden Yellow Title from Screenshot */}
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-[#ffcc00] tracking-tight drop-shadow-md">
             {isHajj 
-              ? 'رحلات الحج السياحي الفاخر والاقتصادي 1447هـ / 2026م'
-              : 'رحلات العمرة شهر نوفمبر وديسمبر 10 ايام و11 يوم'}
+              ? t('religiousHeroTitleHajj')
+              : t('religiousHeroTitleUmrah')}
           </h1>
 
           {/* Center Emblem Illustration */}
@@ -340,7 +342,7 @@ tel:${phone}`;
               <div className="absolute bottom-1 inset-x-0 h-8 bg-gradient-to-t from-[#0a3871] to-transparent" />
             </div>
 
-            <div className="absolute -bottom-2 -left-2 sm:left-4 z-20 transform -rotate-12 hover:scale-105 transition duration-500">
+            <div className={`absolute -bottom-2 ${isRtl ? '-left-2 sm:left-4 -rotate-12' : '-right-2 sm:right-4 rotate-12'} z-20 transform hover:scale-105 transition duration-500`}>
               <div className="bg-white text-[#0a3871] p-3 sm:p-4 rounded-full shadow-2xl border-2 border-amber-400 flex items-center justify-center">
                 <Plane className="w-8 h-8 sm:w-10 sm:h-10 text-[#0a3871] fill-[#0a3871]" />
               </div>
@@ -349,8 +351,8 @@ tel:${phone}`;
 
           <p className="text-blue-100 text-xs sm:text-sm font-semibold max-w-xl mx-auto leading-relaxed">
             {isHajj
-              ? 'تيسير كامل لحجاج بيت الله الحرام، برامج حج سياحي معتمدة من وزارة السياحة المصرية وغرفة الشركات (5 نجوم طيران، واقتصادي طيران، وحج بري فاخر) مع مخيمات المشاعر منى وعرفات المطورة المكيفة وقطار المشاعر.'
-              : 'تيسير كامل لضيوف الرحمن، برامج موثقة ومعتمدة مع إشراف ديني وطبي كامل وإقامة ممتازة بأرقى فنادق مكة المكرمة والمدينة المنورة.'}
+              ? t('religiousHeroDescHajj')
+              : t('religiousHeroDescUmrah')}
           </p>
         </div>
       </section>
@@ -359,7 +361,7 @@ tel:${phone}`;
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            {isHajj ? 'الفنادق والأسعار لموسم الحج 1447هـ' : 'الفنادق و الأسعار'}
+            {isHajj ? t('hotelsAndPricingHajj') : t('hotelsAndPricing')}
           </h2>
           <div className="flex justify-center items-center gap-1.5 mt-2">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-900"></span>
@@ -367,7 +369,7 @@ tel:${phone}`;
             <span className="w-1.5 h-1.5 rounded-full bg-blue-900"></span>
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            استعرض باقات {isHajj ? 'الحج' : 'العمرة'} المتاحة وأسعار الغرف الثنائية والثلاثية والرباعية
+            {isRtl ? `استعرض باقات ${isHajj ? 'الحج' : 'العمرة'} المتاحة وأسعار الغرف الثنائية والثلاثية والرباعية` : `Browse available ${isHajj ? 'Hajj' : 'Umrah'} packages and room occupancy rates`}
           </p>
         </div>
 
@@ -446,31 +448,31 @@ tel:${phone}`;
                   <div className="p-5 space-y-4">
                     <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
                       <span className="text-[11px] font-bold text-slate-400 block mb-2">
-                        توزيع الأسعار للفرد حسب نوع الغرفة:
+                        {t('roomPricingDistribution')}
                       </span>
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-500 block">غرفة ثنائية</span>
+                          <span className="text-[10px] font-bold text-slate-500 block">{t('roomDouble')}</span>
                           <div className="text-xs sm:text-sm font-black text-[#0a3871] mt-0.5">
                             {pkg.prices.double.toLocaleString()}
                           </div>
-                          <span className="text-[9px] text-slate-400">ج.م / فرد</span>
+                          <span className="text-[9px] text-slate-400">{t('perPersonCur')}</span>
                         </div>
 
                         <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-500 block">غرفة ثلاثية</span>
+                          <span className="text-[10px] font-bold text-slate-500 block">{t('roomTriple')}</span>
                           <div className="text-xs sm:text-sm font-black text-[#0a3871] mt-0.5">
                             {pkg.prices.triple.toLocaleString()}
                           </div>
-                          <span className="text-[9px] text-slate-400">ج.م / فرد</span>
+                          <span className="text-[9px] text-slate-400">{t('perPersonCur')}</span>
                         </div>
 
                         <div className="bg-blue-50/80 p-2.5 rounded-xl border border-blue-200">
-                          <span className="text-[10px] font-bold text-blue-800 block">غرفة رباعية</span>
+                          <span className="text-[10px] font-bold text-blue-800 block">{t('roomQuad')}</span>
                           <div className="text-xs sm:text-sm font-black text-blue-900 mt-0.5">
                             {pkg.prices.quad.toLocaleString()}
                           </div>
-                          <span className="text-[9px] text-blue-600 font-semibold">الأوفر</span>
+                          <span className="text-[9px] text-blue-600 font-semibold">{t('bestValue')}</span>
                         </div>
                       </div>
                     </div>
@@ -480,7 +482,7 @@ tel:${phone}`;
                       <div className="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <Building2 className="w-4 h-4 text-[#0a3871] shrink-0 mt-0.5" />
                         <div>
-                          <strong className="text-slate-900 block">فندق مكة المكرمة:</strong>
+                          <strong className="text-slate-900 block">{t('makkahHotelLabel')}</strong>
                           <span className="text-slate-600">{pkg.makkahHotel}</span>
                           <span className="text-[10px] text-emerald-700 block font-bold mt-0.5">({pkg.makkahDistance})</span>
                         </div>
@@ -489,7 +491,7 @@ tel:${phone}`;
                       <div className="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <Building2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                         <div>
-                          <strong className="text-slate-900 block">فندق المدينة المنورة:</strong>
+                          <strong className="text-slate-900 block">{t('madinahHotelLabel')}</strong>
                           <span className="text-slate-600">{pkg.madinahHotel}</span>
                           <span className="text-[10px] text-emerald-700 block font-bold mt-0.5">({pkg.madinahDistance})</span>
                         </div>
@@ -499,7 +501,7 @@ tel:${phone}`;
                         <div className="flex items-start gap-2 bg-emerald-50/70 p-3 rounded-xl border border-emerald-100 text-emerald-900">
                           <Tent className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                           <div>
-                            <strong className="block text-emerald-950 font-black">مخيمات المشاعر المقدسة:</strong>
+                            <strong className="block text-emerald-950 font-black">{t('mashairCampsLabel')}</strong>
                             <span className="text-[11px] leading-relaxed">{pkg.mashairDetails}</span>
                           </div>
                         </div>
@@ -513,7 +515,7 @@ tel:${phone}`;
 
                     {/* Included features */}
                     <div>
-                      <span className="text-[11px] font-bold text-slate-500 block mb-1.5">مشتملات البرنامج:</span>
+                      <span className="text-[11px] font-bold text-slate-500 block mb-1.5">{t('packageInclusions')}</span>
                       <ul className="space-y-1 text-[11px] text-slate-600">
                         {pkg.features.slice(0, 4).map((f, i) => (
                           <li key={i} className="flex items-center gap-1.5">
@@ -534,8 +536,8 @@ tel:${phone}`;
                     onClick={() => handleSelectPackageAndScroll(pkg, 'quad')}
                     className="w-full bg-[#0a3871] hover:bg-[#072852] text-white font-black text-xs py-3 rounded-xl transition duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-blue-900/10"
                   >
-                    <span>اختيار هذا البرنامج وحجز الآن</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{t('selectPackageBookNow')}</span>
+                    <ArrowRight className={`w-4 h-4 ${isRtl ? '' : 'rotate-180'}`} />
                   </button>
                 </div>
 
@@ -568,7 +570,7 @@ tel:${phone}`;
           
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {isHajj ? 'احجز رحلة الحج الآن' : 'احجز عمرتك الان'}
+              {isHajj ? t('bookHajjNow') : t('bookUmrahNow')}
             </h2>
             <div className="flex justify-center items-center gap-1.5 mt-2">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-900"></span>
@@ -576,7 +578,7 @@ tel:${phone}`;
               <span className="w-1.5 h-1.5 rounded-full bg-blue-900"></span>
             </div>
             <p className="text-xs text-slate-500 mt-2">
-              سجل بياناتك وسيتم التواصل معك مباشرة لتأكيد حجز المقاعد وإصدار التأشيرة
+              {t('religiousFormSubtitle')}
             </p>
           </div>
 
@@ -586,19 +588,21 @@ tel:${phone}`;
                 <CheckCircle className="w-9 h-9" />
               </div>
               <h3 className="text-xl font-black text-slate-900">
-                {isHajj ? 'حجاً مبروراً وذنباً مغفوراً مقدماً!' : 'تقبل الله مقدماً! تم تسجيل طلب الحجز بنجاح'}
+                {isHajj 
+                  ? (isRtl ? 'حجاً مبروراً وذنباً مغفوراً مقدماً!' : 'Blessed Hajj Ahead! Reservation Received') 
+                  : (isRtl ? 'تقبل الله مقدماً! تم تسجيل طلب الحجز بنجاح' : 'Umrah Request Submitted Successfully!')}
               </h3>
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                شكراً لاختيارك جورا ترافيل (Joura Travel) لرحلات {isHajj ? 'الحج' : 'العمرة'}. رقم مرجع حجزك هو:
-                <span className="font-mono font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded mr-1">
+                {isRtl ? `شكراً لاختيارك جورا ترافيل (Joura Travel) لرحلات ${isHajj ? 'الحج' : 'العمرة'}. رقم مرجع حجزك هو:` : `Thank you for choosing Joura Travel. Your booking reference is:`}
+                <span className="font-mono font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded mx-1">
                   #{bookingSuccess.bookingReference}
                 </span>
               </p>
-              <div className="bg-slate-50 p-4 rounded-2xl text-xs space-y-1 text-slate-700 max-w-sm mx-auto border border-slate-100">
-                <div><strong>الاسم:</strong> {fullName}</div>
-                <div><strong>رقم الهاتف للتواصل:</strong> <a href={`tel:${phone}`} className="text-blue-700 font-bold hover:underline">{phone}</a></div>
-                <div><strong>البرنامج:</strong> {selectedPackage?.title}</div>
-                <div><strong>المبلغ الإجمالي التقديري:</strong> {finalPrice.toLocaleString()} ج.م</div>
+              <div className={`bg-slate-50 p-4 rounded-2xl text-xs space-y-1 text-slate-700 max-w-sm mx-auto border border-slate-100 ${isRtl ? 'text-right' : 'text-left'}`}>
+                <div><strong>{isRtl ? 'الاسم:' : 'Name:'}</strong> {fullName}</div>
+                <div><strong>{isRtl ? 'رقم الهاتف للتواصل:' : 'Phone Number:'}</strong> <a href={`tel:${phone}`} className="text-blue-700 font-bold hover:underline">{phone}</a></div>
+                <div><strong>{isRtl ? 'البرنامج:' : 'Package:'}</strong> {selectedPackage?.title}</div>
+                <div><strong>{isRtl ? 'المبلغ الإجمالي التقديري:' : 'Estimated Total:'}</strong> {finalPrice.toLocaleString()} {t('egp')}</div>
               </div>
               <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3">
                 <a
@@ -608,27 +612,27 @@ tel:${phone}`;
                   className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>إرسال الطلب لواتساب 01025924914</span>
+                  <span>{isRtl ? 'إرسال الطلب لواتساب 01025924914' : 'Send to WhatsApp (+20 10 25924914)'}</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => setBookingSuccess(null)}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-6 py-3 rounded-xl transition"
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-6 py-3 rounded-xl transition cursor-pointer"
                 >
-                  حجز طلب آخر
+                  {isRtl ? 'حجز طلب آخر' : 'Book Another'}
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmitBooking} className="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-xl space-y-5 text-xs">
+            <form onSubmit={handleSubmitBooking} className={`bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-xl space-y-5 text-xs ${isRtl ? 'text-right' : 'text-left'}`}>
               
               {/* Full Name */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">الاسم بالكامل *</label>
+                <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'الاسم بالكامل *' : 'Full Name *'}</label>
                 <input
                   type="text"
                   required
-                  placeholder="اكتب اسم المسافر ثلاثي كما في جواز السفر"
+                  placeholder={isRtl ? "اكتب اسم المسافر ثلاثي كما في جواز السفر" : "Full name as in passport"}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
@@ -637,7 +641,7 @@ tel:${phone}`;
 
               {/* Phone Number */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">رقم الهاتف (واتساب) *</label>
+                <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'رقم الهاتف (واتساب) *' : 'Phone Number (WhatsApp) *'}</label>
                 <input
                   type="tel"
                   required
@@ -650,7 +654,7 @@ tel:${phone}`;
 
               {/* Travel Date */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">تاريخ السفر المطلوب *</label>
+                <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'تاريخ السفر المطلوب *' : 'Desired Travel Date *'}</label>
                 <input
                   type="date"
                   required
@@ -663,7 +667,7 @@ tel:${phone}`;
               {/* Package & Hotel selection */}
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isHajj ? 'برنامج الحج المختار' : 'الفندق / برنامج العمرة المختار'}
+                  {isHajj ? (isRtl ? 'برنامج الحج المختار' : 'Selected Hajj Package') : (isRtl ? 'الفندق / برنامج العمرة المختار' : 'Selected Umrah Package')}
                 </label>
                 <select
                   value={selectedPackage?.id}
@@ -683,7 +687,7 @@ tel:${phone}`;
 
               {/* Room Type Selector */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">نوع وتوزيع الغرفة</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('roomTypeSelector')}</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -694,9 +698,9 @@ tel:${phone}`;
                         : 'border-slate-200 bg-slate-50 text-slate-600'
                     }`}
                   >
-                    <span>غرفة ثنائية</span>
+                    <span>{t('roomDouble')}</span>
                     <span className="block text-[10px] font-mono mt-0.5">
-                      {selectedPackage?.prices.double.toLocaleString()} ج.م
+                      {selectedPackage?.prices.double.toLocaleString()} {t('egp')}
                     </span>
                   </button>
 
@@ -709,9 +713,9 @@ tel:${phone}`;
                         : 'border-slate-200 bg-slate-50 text-slate-600'
                     }`}
                   >
-                    <span>غرفة ثلاثية</span>
+                    <span>{t('roomTriple')}</span>
                     <span className="block text-[10px] font-mono mt-0.5">
-                      {selectedPackage?.prices.triple.toLocaleString()} ج.م
+                      {selectedPackage?.prices.triple.toLocaleString()} {t('egp')}
                     </span>
                   </button>
 
@@ -724,9 +728,9 @@ tel:${phone}`;
                         : 'border-slate-200 bg-slate-50 text-slate-600'
                     }`}
                   >
-                    <span>غرفة رباعية (أوفر)</span>
+                    <span>{t('roomQuad')} ({t('bestValue')})</span>
                     <span className="block text-[10px] font-mono mt-0.5">
-                      {selectedPackage?.prices.quad.toLocaleString()} ج.م
+                      {selectedPackage?.prices.quad.toLocaleString()} {t('egp')}
                     </span>
                   </button>
                 </div>
@@ -735,7 +739,7 @@ tel:${phone}`;
               {/* Counts: Adults, Children, Infants */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">عدد الأفراد (بالغين)</label>
+                  <label className="block font-bold text-slate-700 mb-1">{t('adultsCountLabel')}</label>
                   <input
                     type="number"
                     min="1"
@@ -747,7 +751,7 @@ tel:${phone}`;
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">الأطفال (2-11 سنة)</label>
+                  <label className="block font-bold text-slate-700 mb-1">{t('childrenCountLabel')}</label>
                   <input
                     type="number"
                     min="0"
@@ -759,7 +763,7 @@ tel:${phone}`;
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">الرضع (أقل من سنتين)</label>
+                  <label className="block font-bold text-slate-700 mb-1">{t('infantsCountLabel')}</label>
                   <input
                     type="number"
                     min="0"
@@ -773,10 +777,10 @@ tel:${phone}`;
 
               {/* Additional Details */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">تفاصيل إضافية</label>
+                <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'تفاصيل إضافية' : 'Special Notes or Requests'}</label>
                 <textarea
                   rows={2}
-                  placeholder="أي طلبات خاصة بخصوص قرب الغرف، كبار سن، كرسي متحرك، أو تفضيل خطوط طيران معينة..."
+                  placeholder={isRtl ? "أي طلبات خاصة بخصوص قرب الغرف، كبار سن، كرسي متحرك، أو تفضيل خطوط طيران معينة..." : "Special requests regarding rooms, elderly assistance, wheelchair, airlines..."}
                   value={additionalDetails}
                   onChange={(e) => setAdditionalDetails(e.target.value)}
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
@@ -785,11 +789,11 @@ tel:${phone}`;
 
               {/* Coupon Code */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">قسيمة الخصم</label>
+                <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'قسيمة الخصم' : 'Discount Promo Code'}</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="كود الخصم (مثال: BARAKA أو JOURA10)"
+                    placeholder={isRtl ? "كود الخصم (مثال: BARAKA أو JOURA10)" : "Promo code (e.g. JOURA10)"}
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
                     className="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
@@ -799,7 +803,7 @@ tel:${phone}`;
                     onClick={handleApplyCoupon}
                     className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold cursor-pointer"
                   >
-                    تطبيق
+                    {isRtl ? 'تطبيق' : 'Apply'}
                   </button>
                 </div>
                 {couponMessage && (
@@ -812,14 +816,14 @@ tel:${phone}`;
               {/* Total Summary */}
               <div className="bg-blue-50/80 p-4 rounded-2xl border border-blue-200/80 flex justify-between items-center">
                 <div>
-                  <span className="text-[11px] font-bold text-slate-500 block">الإجمالي التقديري للرحلة:</span>
+                  <span className="text-[11px] font-bold text-slate-500 block">{t('estimatedTotal')}</span>
                   <div className="text-xl sm:text-2xl font-black text-[#0a3871]">
-                    {finalPrice.toLocaleString()} <span className="text-xs font-bold">ج.م</span>
+                    {finalPrice.toLocaleString()} <span className="text-xs font-bold">{t('egp')}</span>
                   </div>
                 </div>
                 {discountAmount > 0 && (
                   <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg">
-                    خصم: -{discountAmount.toLocaleString()} ج.م
+                    {isRtl ? `خصم: -${discountAmount.toLocaleString()} ج.م` : `Discount: -${discountAmount.toLocaleString()} EGP`}
                   </span>
                 )}
               </div>
@@ -830,7 +834,7 @@ tel:${phone}`;
                 disabled={submitting}
                 className="w-full bg-[#0a3871] hover:bg-[#072852] text-white font-black text-sm py-4 rounded-xl transition duration-200 shadow-xl shadow-blue-900/20 cursor-pointer disabled:opacity-50"
               >
-                {submitting ? 'جاري تسجيل الطلب...' : 'Book now'}
+                {submitting ? (isRtl ? 'جاري تسجيل الطلب...' : 'Submitting Request...') : (isRtl ? 'تأكيد طلب الحجز الآن' : 'Confirm Pilgrimage Reservation Now')}
               </button>
 
             </form>
@@ -843,7 +847,9 @@ tel:${phone}`;
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-slate-100">
         <div className="text-center mb-10">
           <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-            {isHajj ? 'ليه تؤدي فريضة الحج مع جورا ترافيل ؟' : 'ليه تسافر مع جورا ترافيل ؟'}
+            {isHajj 
+              ? (isRtl ? 'ليه تؤدي فريضة الحج مع جورا ترافيل ؟' : 'Why Perform Hajj with Joura Travel?') 
+              : (isRtl ? 'ليه تسافر مع جورا ترافيل ؟' : 'Why Choose Joura Travel?')}
           </h2>
           <div className="flex justify-center items-center gap-1.5 mt-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]"></span>
@@ -859,12 +865,14 @@ tel:${phone}`;
               <Award className="w-7 h-7 text-[#d4af37]" />
             </div>
             <h3 className="font-black text-slate-800 text-sm">
-              {isHajj ? 'باقات حج معتمدة رسمياً' : 'عروض مميزة تناسب جميع الميزانيات'}
+              {isHajj 
+                ? (isRtl ? 'باقات حج معتمدة رسمياً' : 'Official Licensed Hajj Packages') 
+                : (isRtl ? 'عروض مميزة تناسب جميع الميزانيات' : 'Packages Tailored to All Budgets')}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               {isHajj
-                ? 'كافة برامجنا مرخصة من وزارة السياحة المصرية وغرفة الشركات بتأشيرات حج نظامية موثقة دون أي مخاطرة.'
-                : 'نوفر لك تشكيلة واسعة من برامج العمرة الاقتصادية والـ 5 نجوم بأفضل الأسعار الرسمية دون أي مصاريف خفية.'}
+                ? (isRtl ? 'كافة برامجنا مرخصة من وزارة السياحة المصرية وغرفة الشركات بتأشيرات حج نظامية موثقة دون أي مخاطرة.' : 'Fully licensed by the Egyptian Ministry of Tourism with verified official Hajj visas.')
+                : (isRtl ? 'نوفر لك تشكيلة واسعة من برامج العمرة الاقتصادية والـ 5 نجوم بأفضل الأسعار الرسمية دون أي مصاريف خفية.' : 'A wide selection of economy and 5-star Umrah packages with transparent pricing and no hidden fees.')}
             </p>
           </div>
 
@@ -873,12 +881,14 @@ tel:${phone}`;
               <Clock className="w-7 h-7 text-emerald-600" />
             </div>
             <h3 className="font-black text-slate-800 text-sm">
-              {isHajj ? 'مخيمات منى وعرفات الألمانية المطورة' : 'دعم على مدار الساعة لضمان راحتك'}
+              {isHajj 
+                ? (isRtl ? 'مخيمات منى وعرفات المطورة' : 'Upgraded Air-conditioned Camps') 
+                : (isRtl ? 'دعم على مدار الساعة لضمان راحتك' : '24/7 Dedicated Support')}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               {isHajj
-                ? 'خيام فندقية مكيفة بموقع متميز بمجر الكبش بمنى وعرفات مع بوفيهات مفتوحة وخدمات رعاية متكاملة.'
-                : 'فريق خدمة عملاء متواجد على مدار 24/7 للإجابة على استفساراتك وتيسير كافة إجراءات السفر والتأشيرة.'}
+                ? (isRtl ? 'خيام فندقية مكيفة بموقع متميز بمجر الكبش بمنى وعرفات مع بوفيهات مفتوحة وخدمات رعاية متكاملة.' : 'Hotel-standard air-conditioned tents in prime locations at Mina and Arafat with open buffets.')
+                : (isRtl ? 'فريق خدمة عملاء متواجد على مدار 24/7 للإجابة على استفساراتك وتيسير كافة إجراءات السفر والتأشيرة.' : 'Our customer support team is available round-the-clock to guide your pilgrimage journey.')}
             </p>
           </div>
 
@@ -887,12 +897,14 @@ tel:${phone}`;
               <Users className="w-7 h-7 text-purple-600" />
             </div>
             <h3 className="font-black text-slate-800 text-sm">
-              {isHajj ? 'علماء ووعاظ لشرح المناسك خطوة بخطوة' : 'فريق ذو خبرة لمساعدتك في كل خطوة من رحلتك'}
+              {isHajj 
+                ? (isRtl ? 'علماء ووعاظ لشرح المناسك خطوة بخطوة' : 'Expert Religious Mentors') 
+                : (isRtl ? 'فريق ذو خبرة لمساعدتك في كل خطوة' : 'Experienced Tour Leaders')}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               {isHajj
-                ? 'مرافقة دينية وطبية كاملة طوال أيام المناسك والتشريق لضمان أداء الفريضة على الوجه الأكمل والسنة النبوية.'
-                : 'مشرفون دينيون وإداريون معتمدون يرافقون الفوج من لحظة السفر بمطار القاهرة وحتى العودة بسلامة الله.'}
+                ? (isRtl ? 'مرافقة دينية وطبية كاملة طوال أيام المناسك والتشريق لضمان أداء الفريضة على الوجه الأكمل.' : 'Full medical and religious guidance throughout the sacred pilgrimage days.')
+                : (isRtl ? 'مشرفون دينيون وإداريون معتمدون يرافقون الفوج من لحظة السفر بمطار القاهرة وحتى العودة بسلامة الله.' : 'Certified scholars and administrators accompany groups from departure until safe return.')}
             </p>
           </div>
 
@@ -902,8 +914,6 @@ tel:${phone}`;
       {/* 5. SECTION: آراء عملائنا (Facebook Reviews) */}
       <ReviewsSection 
         facebookUrl="https://www.facebook.com/photo?fbid=122125994151374919&set=pcb.122125994229374919"
-        title={isHajj ? "آراء حجاجنا الأعزاء ومسافرينا" : "آراء معتمرينا وعملائنا"}
-        subtitle="لقطات وتقييمات حقيقية موثقة من صفحة Joura Travel الرسمية على فيسبوك"
       />
 
     </div>

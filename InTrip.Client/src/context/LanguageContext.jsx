@@ -1,5 +1,47 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
+const destinationMap = {
+  'شرم الشيخ': 'Sharm El Sheikh',
+  'الغردقة': 'Hurghada',
+  'دهب': 'Dahab',
+  'الأقصر': 'Luxor',
+  'أسوان': 'Aswan',
+  'سيوة': 'Siwa Oasis',
+  'مرسى علم': 'Marsa Alam',
+  'الإسكندرية': 'Alexandria',
+  'نويبع': 'Nuweiba',
+  'طابا': 'Taba',
+  'العين السخنة': 'Ain Sokhna',
+  'الساحل الشمالي': 'North Coast',
+  'القاهرة': 'Cairo',
+  'مصر': 'Egypt',
+  'المملكة العربية السعودية': 'Saudi Arabia',
+  'مكة المكرمة': 'Makkah',
+  'المدينة المنورة': 'Madinah',
+  'تركيا': 'Turkey',
+  'دبي': 'Dubai',
+  'جورجيا': 'Georgia',
+  'أسوان والنوبة': 'Aswan & Nubia',
+  'الأقصر وأسوان': 'Luxor & Aswan',
+  'دهب ونويبع': 'Dahab & Nuweiba',
+  'رأس شيطان': 'Ras Shitan',
+  'طابا ونويبع': 'Taba & Nuweiba',
+  'الفيوم': 'Fayoum'
+};
+
+const categoryMap = {
+  'شاطئية وترفيهية': 'Beach & Leisure',
+  'سفاري ومغامرات': 'Safari & Adventure',
+  'ثقافية وتاريخية': 'Culture & History',
+  'بحرية وغوص': 'Marine & Diving',
+  'عائلية': 'Family Fun',
+  'نايل كروز': 'Nile Cruise',
+  'عمرة': 'Umrah',
+  'حج': 'Hajj',
+  'شهر عسل': 'Honeymoon',
+  'طيران': 'Flights'
+};
+
 const translations = {
   ar: {
     // Top Bar
@@ -75,8 +117,14 @@ const translations = {
     feature4Title: 'تأكيد حجز فوري',
     feature4Desc: 'إجراءات حجز سلسة وسريعة مع إمكانية الدفع الآمن بأكثر من طريقة.',
 
+    // Destinations Section
+    destBadge: 'استكشف الوجهات',
+    destTitle: 'أشهر المدن والوجهات السياحية',
+    destSubtitle: 'اختر وجهتك المفضلة وتصفح كافة الرحلات المتاحة ببرامج شاملة وأسعار مميزة',
+    egypt: 'مصر',
+
     // Trips Listing
-    availableTrips: 'الرحلات المتاحة',
+    availableTrips: 'الرحلات المتاحة للحجز',
     availableTripsDesc: 'اختر وجهتك القادمة واستمتع بتجربة سفر استثنائية لا تُنسى',
     sortBy: 'الترتيب حسب:',
     newestFirst: 'الأحدث أولاً',
@@ -90,11 +138,39 @@ const translations = {
     bookNow: 'احجز الآن',
     tripDetails: 'التفاصيل',
     egp: 'ج.م',
+    remainingSeats: 'مقاعد متبقية',
+    featuredBadge: 'مميزة ⭐',
+
+    // Entertainment Videos Section
+    videosBadge: 'فيديوهات وأجواء ترفيهية حية 🎥',
+    videosTitle1: 'عيش أجواء الترفيه والمغامرة مع',
+    videosSubtitle: 'شاهد لقطات وفيديوهات مسافرينا في رحلات اليخوت، سفاري البيتش باجي، الغوص في البلو هول، وأجمل اللحظات الترفيهية الموثقة على صفحتنا',
+    videosPageBtn: 'فيديوهات البيدج',
+    videosReelsBtn: 'ريلز إنستجرام',
+    videosAddBtn: 'إضافة فيديو',
+    videosTabAll: 'جميع الفيديوهات ✨',
+    videosTabFeatured: 'الفيديو التعريفي ✈️',
+    videosTabMarine: 'رحلات بحرية ويخوت ⛵',
+    videosTabSafari: 'سفاري ومغامرات صحراوية 🚙',
+    videosTabFamily: 'عائلية وأكوا بارك 🐬',
+    videosTabNile: 'نايل كروز وسهرات نيلية 🚢',
+    videosCtaTitle: 'هل تريد تصوير مميز وتوثيق رحلتك القادمة؟',
+    videosCtaSubtitle: 'فريق جورا ترافيل يوثق أجمل لحظاتكم في كل رحلة بجودة عالية ومشاركتها معكم مجاناً',
+    videosCtaBtn: 'احجز رحلتك وصور ذكرياتك معنا',
+
+    // Reviews Section
+    reviewsBadge: 'آراء وتجارب حقيقية 100% موثقة',
+    reviewsTitle: 'آراء عملائنا ومسافرينا',
+    reviewsSubtitle: 'لقطات وتقييمات موثقة بالكامل من صفحة Joura Travel الرسمية على فيسبوك',
+    reviewsFacebookNotice: 'تابع آراء وتجارب المسافرين اليومية على فيسبوك',
+    reviewsFacebookDesc: 'نعتز بثقة أكثر من 15,000 مسافر اختاروا جورا ترافيل، وشاركوا تجاربهم عبر مئات التقييمات الإيجابية الموثقة بالصور.',
+    reviewsFacebookBtn: 'تصفح صفحة الفيسبوك والتقييمات',
+    verifiedRating: 'تقييم معتمد',
 
     // Outbound Section
-    outboundTitle: 'السياحة الخارجية والعالمية',
+    outboundTitle: 'السياحة الخارجية والعالمية (Outbound)',
     outboundDesc: 'استكشف أروع الوجهات السياحية العالمية (تركيا، دبي، جورجيا، تايلاند، وأوروبا) بأقوى باقات الطيران والإقامة.',
-    contactForOutbound: 'تواصل لحجز رحلتك الخارجية',
+    contactForOutbound: 'تواصل لحجز رحلتك الخارجية عبر الواتساب',
 
     // Auth Modal
     loginTitle: 'مرحباً بك مجدداً في جورا ترافيل',
@@ -114,23 +190,121 @@ const translations = {
     authError: 'حدث خطأ في التسجيل، تأكد من البيانات المدخلة',
 
     // Booking & Details Modal
-    modalBookingSummary: 'ملخص الحجز',
+    modalBookingSummary: 'ملخص الحجز وتأكيد المقاعد',
     modalTravelersCount: 'عدد الأفراد / المسافرين',
     modalCouponLabel: 'كوبون الخصم',
     modalCouponPlaceholder: 'أدخل الكود (مثال: JOURA10)',
-    modalApplyCoupon: 'تطبيق',
+    modalApplyCoupon: 'تطبيق الخصم',
     modalTotalPrice: 'المبلغ الإجمالي',
     modalSpecialRequests: 'أي ملاحظات أو طلبات خاصة؟',
     modalConfirmBooking: 'تأكيد الحجز الآن',
     modalWhatsappBooking: 'أو احجز مباشرة عبر الواتساب',
+    modalProgramOverview: 'نظرة عامة على البرنامج',
+    modalIncluded: 'يشمل السعر',
+    modalNotIncluded: 'لا يشمل',
+    modalDayByDay: 'جدول الرحلة يوماً بيوم',
+    modalSeatsLeft: 'مقاعد متبقية',
 
     // My Bookings Modal
-    myBookingsTitle: 'سجل حجوزاتي',
+    myBookingsTitle: 'سجل حجوزاتي وطلباتي',
     myBookingsEmpty: 'لم تقم بحجز أي رحلات بعد',
     myBookingsEmptyDesc: 'تصفح رحلات جورا ترافيل واحجز رحلتك القادمة الآن!',
     bookingConfirmed: 'مؤكد',
     bookingPending: 'قيد المراجعة',
     bookingCancelled: 'ملغي',
+    bookingTripName: 'اسم الرحلة',
+    bookingDate: 'تاريخ الرحلة',
+    bookingGuests: 'الأفراد',
+    bookingPrice: 'السعر الإجمالي',
+    bookingStatus: 'حالة الحجز',
+
+    // Domestic Page
+    domesticHeading: 'رحلات السياحة الداخلية في مصر',
+    domesticSubheading: 'استمتع بأفضل العروض الحصرية على فنادق ومنتجعات البحر الأحمر، جنوب سيناء، وسياحة الآثار',
+    seasonAll: 'جميع الرحلات',
+    seasonSummer: 'رحلات الصيف والشواطئ ☀️',
+    seasonWinter: 'رحلات الشتاء والدفء ❄️',
+    seasonEid: 'رحلات إجازات الأعياد 🌙',
+
+    // Religious Page
+    religiousHeading: 'رحلات السياحة الدينية (العمرة والحج)',
+    religiousSubheading: 'برامج عمرة وحج متكاملة بأرقى معايير الضيافة وخدمة ضيوف الرحمن بإشراف كامل',
+    tabUmrah: '🕋 برامج العمرة',
+    tabHajj: '🕌 برامج الحج',
+    tabUmrahBtn: 'برامج رحلات العمرة',
+    tabHajjBtn: 'رحلات الحج 1447هـ',
+    religiousHeroTitleUmrah: 'رحلات العمرة شهر نوفمبر وديسمبر 10 ايام و11 يوم',
+    religiousHeroTitleHajj: 'رحلات الحج السياحي الفاخر والاقتصادي 1447هـ / 2026م',
+    religiousHeroDescUmrah: 'تيسير كامل لضيوف الرحمن، برامج موثقة ومعتمدة مع إشراف ديني وطبي كامل وإقامة ممتازة بأرقى فنادق مكة المكرمة والمدينة المنورة.',
+    religiousHeroDescHajj: 'تيسير كامل لحجاج بيت الله الحرام، برامج حج سياحي معتمدة من وزارة السياحة المصرية وغرفة الشركات (5 نجوم طيران، واقتصادي طيران، وحج بري فاخر) مع مخيمات المشاعر منى وعرفات المطورة المكيفة وقطار المشاعر.',
+    hotelsAndPricing: 'الفنادق و الأسعار',
+    hotelsAndPricingHajj: 'الفنادق والأسعار لموسم الحج 1447هـ',
+    hotelsPricingSubtitle: 'استعرض باقات الرحلات المتاحة وأسعار الغرف الثنائية والثلاثية والرباعية',
+    roomPricingDistribution: 'توزيع الأسعار للفرد حسب نوع الغرفة:',
+    roomDouble: 'غرفة ثنائية',
+    roomTriple: 'غرفة ثلاثية',
+    roomQuad: 'غرفة رباعية',
+    bestValue: 'الأوفر',
+    perPersonCur: 'ج.م / فرد',
+    makkahHotelLabel: 'فندق مكة المكرمة:',
+    madinahHotelLabel: 'فندق المدينة المنورة:',
+    mashairCampsLabel: 'مخيمات المشاعر المقدسة:',
+    packageInclusions: 'مشتملات البرنامج:',
+    selectPackageBookNow: 'اختيار هذا البرنامج وحجز الآن',
+    bookUmrahNow: 'احجز عمرتك الان',
+    bookHajjNow: 'احجز رحلة الحج الآن',
+    religiousFormSubtitle: 'سجل بياناتك وسيتم التواصل معك مباشرة لتأكيد حجز المقاعد وإصدار التأشيرة',
+    roomTypeSelector: 'نوع وتوزيع الغرفة',
+    adultsCountLabel: 'عدد الأفراد (بالغين)',
+    childrenCountLabel: 'الأطفال (2-11 سنة)',
+    infantsCountLabel: 'الرضع (أقل من سنتين)',
+    notesOrRequests: 'ملاحظات أو رغبات خاصة',
+    estimatedTotal: 'المبلغ الإجمالي التقديري:',
+    confirmReligiousBooking: 'تأكيد طلب حجز الرحلة الآن',
+    packageDuration: 'المدة:',
+    makkahHotel: 'فندق مكة:',
+    madinahHotel: 'فندق المدينة:',
+    distanceMeters: 'متر من الحرم',
+    bookReligiousBtn: 'احجز هذا البرنامج',
+
+    // Flights Page
+    flightsHeading: 'خدمات الطيران والتأشيرات الدولية',
+    flightsSubheading: 'حجز تذاكر طيران على جميع الخطوط الجوية العالمية، واستخراج تأشيرات السفر بأعلى سرعة ونسبة قبول',
+    tabFlights: '✈️ حجز تذاكر الطيران',
+    tabVisas: '🛂 استخراج وتسهيل التأشيرات',
+    flightFrom: 'محطة الإقلاع (من)',
+    flightTo: 'محطة الوصول (إلى)',
+    flightDepartDate: 'تاريخ السفر',
+    flightReturnDate: 'تاريخ العودة',
+    flightPassengers: 'عدد المسافرين',
+    flightCabinClass: 'درجة السفر (سياحية / رجال أعمال)',
+    searchFlights: 'طلب حجز وإيجاد أفضل سعر',
+    visaDestination: 'الدولة المراد السفر إليها',
+    visaType: 'نوع التأشيرة (سياحة / عمل / دراسة)',
+    applicantName: 'اسم المتقدم',
+    applicantPhone: 'رقم هاتف المتقدم',
+    applyVisa: 'إرسال طلب التأشيرة للمراجعة',
+
+    // Admin Dashboard
+    adminTitle: 'لوحة إدارة النظام - Joura Travel',
+    adminSubtitle: 'متابعة الحجوزات والرحلات والعملاء',
+    tabTripsAdmin: 'إدارة الرحلات',
+    tabBookingsAdmin: 'طلبات الحجز',
+    tabVideosAdmin: 'إدارة الفيديوهات',
+    tabReviewsAdmin: 'إدارة التقييمات',
+    addNewTrip: 'إضافة رحلة جديدة',
+    filterAll: 'الكل',
+
+    // Chat AI Widget
+    chatWidgetTitle: 'مساعد جورا الذكي ✈️',
+    chatWidgetSubtitle: 'أنا هنا لمساعدتك في اختيار أفضل رحلة والإجابة عن استفساراتك',
+    chatInputPlaceholder: 'اسألني عن أي رحلة، أسعار، أو برامج...',
+    chatSendBtn: 'إرسال',
+
+    // WhatsApp Popup Widget
+    whatsappPopupTitle: 'دردش معنا على واتساب',
+    whatsappPopupSubtitle: 'متواجدون على مدار 24 ساعة للرد على استفساراتكم وحجز الرحلات فورياً',
+    whatsappStartBtn: 'بدء المحادثة الآن',
 
     // Footer
     footerAboutTitle: 'عن جورا ترافيل',
@@ -214,8 +388,14 @@ const translations = {
     feature4Title: 'Instant Confirmation',
     feature4Desc: 'Seamless, quick booking procedures with multiple secure payment methods.',
 
+    // Destinations Section
+    destBadge: 'EXPLORE DESTINATIONS',
+    destTitle: 'Top Cities & Destinations',
+    destSubtitle: 'Choose your dream destination and browse all packages with all-inclusive rates',
+    egypt: 'Egypt',
+
     // Trips Listing
-    availableTrips: 'Available Trips',
+    availableTrips: 'Available Trips for Booking',
     availableTripsDesc: 'Choose your next destination and experience an unforgettable journey',
     sortBy: 'Sort by:',
     newestFirst: 'Newest First',
@@ -229,11 +409,39 @@ const translations = {
     bookNow: 'Book Now',
     tripDetails: 'Details',
     egp: 'EGP',
+    remainingSeats: 'seats remaining',
+    featuredBadge: 'Featured ⭐',
+
+    // Entertainment Videos Section
+    videosBadge: 'Live Entertainment & Travel Reels 🎥',
+    videosTitle1: 'Experience Adventure & Thrill With',
+    videosSubtitle: 'Watch authentic footage from our yacht cruises, desert quad safaris, Blue Hole dives, and joyful memories shared by travelers',
+    videosPageBtn: 'Facebook Reels',
+    videosReelsBtn: 'Instagram Reels',
+    videosAddBtn: 'Add Video',
+    videosTabAll: 'All Videos ✨',
+    videosTabFeatured: 'Official Intro ✈️',
+    videosTabMarine: 'Yachts & Diving ⛵',
+    videosTabSafari: 'Desert Quad Safari 🚙',
+    videosTabFamily: 'Family & Aqua Park 🐬',
+    videosTabNile: 'Nile Cruise Evenings 🚢',
+    videosCtaTitle: 'Want Professional Photography On Your Next Trip?',
+    videosCtaSubtitle: 'Our team captures your best vacation moments in 4K resolution and delivers them to you complimentary',
+    videosCtaBtn: 'Book Your Trip & Capture Memories',
+
+    // Reviews Section
+    reviewsBadge: '100% Verified Authentic Traveler Reviews',
+    reviewsTitle: 'What Our Travelers Say',
+    reviewsSubtitle: 'Real reviews and ratings documented directly from the official Joura Travel Facebook page',
+    reviewsFacebookNotice: 'Follow Daily Traveler Stories On Facebook',
+    reviewsFacebookDesc: 'Trusted by over 15,000 happy travelers who booked with Joura Travel and shared their unforgettable experiences.',
+    reviewsFacebookBtn: 'Browse Facebook Page & Reviews',
+    verifiedRating: 'Verified Review',
 
     // Outbound Section
-    outboundTitle: 'International & World Tours',
+    outboundTitle: 'International & World Tours (Outbound)',
     outboundDesc: 'Explore breathtaking world destinations (Turkey, Dubai, Georgia, Thailand, Europe) with premium flight & hotel packages.',
-    contactForOutbound: 'Contact Us to Book International Tour',
+    contactForOutbound: 'Contact Us to Book International Tour via WhatsApp',
 
     // Auth Modal
     loginTitle: 'Welcome back to Joura Travel',
@@ -253,15 +461,20 @@ const translations = {
     authError: 'Login failed, please check your credentials',
 
     // Booking & Details Modal
-    modalBookingSummary: 'Booking Summary',
+    modalBookingSummary: 'Booking Summary & Seat Reservation',
     modalTravelersCount: 'Number of Travelers',
     modalCouponLabel: 'Discount Coupon',
     modalCouponPlaceholder: 'Enter promo code (e.g. JOURA10)',
-    modalApplyCoupon: 'Apply',
+    modalApplyCoupon: 'Apply Discount',
     modalTotalPrice: 'Total Amount',
     modalSpecialRequests: 'Any special requests or notes?',
     modalConfirmBooking: 'Confirm Booking Now',
     modalWhatsappBooking: 'Or Book Directly via WhatsApp',
+    modalProgramOverview: 'Program Overview',
+    modalIncluded: 'Included',
+    modalNotIncluded: 'Not Included',
+    modalDayByDay: 'Day-by-Day Itinerary',
+    modalSeatsLeft: 'seats remaining',
 
     // My Bookings Modal
     myBookingsTitle: 'My Bookings History',
@@ -270,6 +483,99 @@ const translations = {
     bookingConfirmed: 'Confirmed',
     bookingPending: 'Pending',
     bookingCancelled: 'Cancelled',
+    bookingTripName: 'Trip Name',
+    bookingDate: 'Trip Date',
+    bookingGuests: 'Travelers',
+    bookingPrice: 'Total Price',
+    bookingStatus: 'Status',
+
+    // Domestic Page
+    domesticHeading: 'Domestic Tourism & Egypt Holidays',
+    domesticSubheading: 'Enjoy exclusive luxury deals on Red Sea resorts, South Sinai, Nile cruises, and historical wonders',
+    seasonAll: 'All Trips',
+    seasonSummer: 'Summer & Beach Holidays ☀️',
+    seasonWinter: 'Winter & Nile Warmth ❄️',
+    seasonEid: 'Holiday & Eid Getaways 🌙',
+
+    // Religious Page
+    religiousHeading: 'Religious Tourism (Umrah & Hajj)',
+    religiousSubheading: 'Comprehensive Umrah and Hajj packages providing sacred hospitality and 24/7 dedicated assistance',
+    tabUmrah: '🕋 Umrah Packages',
+    tabHajj: '🕌 Hajj Programs',
+    tabUmrahBtn: 'Umrah Packages',
+    tabHajjBtn: 'Hajj Packages 1447 AH',
+    religiousHeroTitleUmrah: 'Umrah Trips - November & December (10 & 11 Days)',
+    religiousHeroTitleHajj: 'Luxury & Economy Hajj Packages 1447 AH / 2026 AD',
+    religiousHeroDescUmrah: 'Complete assistance for the guests of the Most Merciful with certified religious programs and 5-star hospitality in Makkah & Madinah.',
+    religiousHeroDescHajj: 'Certified pilgrimage programs under the Egyptian Ministry of Tourism with upgraded air-conditioned Mina & Arafat camps and holy sites train.',
+    hotelsAndPricing: 'Hotels & Package Pricing',
+    hotelsAndPricingHajj: 'Hotels & Pricing for Hajj 1447 AH',
+    hotelsPricingSubtitle: 'Browse available packages and rates for Double, Triple, and Quad rooms',
+    roomPricingDistribution: 'Per-person rate by room type:',
+    roomDouble: 'Double Room',
+    roomTriple: 'Triple Room',
+    roomQuad: 'Quad Room',
+    bestValue: 'Best Value',
+    perPersonCur: 'EGP / person',
+    makkahHotelLabel: 'Makkah Hotel:',
+    madinahHotelLabel: 'Madinah Hotel:',
+    mashairCampsLabel: 'Holy Sites Camps (Mina & Arafat):',
+    packageInclusions: 'Package Inclusions:',
+    selectPackageBookNow: 'Select This Package & Book Now',
+    bookUmrahNow: 'Book Your Umrah Now',
+    bookHajjNow: 'Book Your Hajj Now',
+    religiousFormSubtitle: 'Submit your details and our team will contact you directly to confirm seats and visa processing',
+    roomTypeSelector: 'Room Type & Distribution',
+    adultsCountLabel: 'Number of Adults',
+    childrenCountLabel: 'Children (2-11 yrs)',
+    infantsCountLabel: 'Infants (< 2 yrs)',
+    notesOrRequests: 'Special Requests or Notes',
+    estimatedTotal: 'Estimated Total Price:',
+    confirmReligiousBooking: 'Confirm Pilgrimage Reservation Now',
+    packageDuration: 'Duration:',
+    makkahHotel: 'Makkah Hotel:',
+    madinahHotel: 'Madinah Hotel:',
+    distanceMeters: 'meters from Haram',
+    bookReligiousBtn: 'Book This Program',
+
+    // Flights Page
+    flightsHeading: 'International Flights & Visa Services',
+    flightsSubheading: 'Book worldwide airline tickets on premier carriers, and obtain tourist/business visas with high approval rates',
+    tabFlights: '✈️ Airline Ticket Booking',
+    tabVisas: '🛂 Visa Processing & Issuance',
+    flightFrom: 'Departure Airport (From)',
+    flightTo: 'Arrival Destination (To)',
+    flightDepartDate: 'Departure Date',
+    flightReturnDate: 'Return Date',
+    flightPassengers: 'Passengers',
+    flightCabinClass: 'Cabin Class (Economy / Business)',
+    searchFlights: 'Request Booking & Best Rate',
+    visaDestination: 'Destination Country',
+    visaType: 'Visa Type (Tourist / Business / Student)',
+    applicantName: 'Applicant Full Name',
+    applicantPhone: 'Applicant Phone Number',
+    applyVisa: 'Submit Visa Application for Review',
+
+    // Admin Dashboard
+    adminTitle: 'Admin Management Panel - Joura Travel',
+    adminSubtitle: 'Monitor reservations, trips, and customers',
+    tabTripsAdmin: 'Manage Trips',
+    tabBookingsAdmin: 'Booking Requests',
+    tabVideosAdmin: 'Manage Videos',
+    tabReviewsAdmin: 'Manage Reviews',
+    addNewTrip: 'Add New Trip',
+    filterAll: 'All',
+
+    // Chat AI Widget
+    chatWidgetTitle: 'Joura AI Travel Assistant ✈️',
+    chatWidgetSubtitle: 'I am here to help you find the best vacation and answer your queries',
+    chatInputPlaceholder: 'Ask me about any trip, hotel, or flight...',
+    chatSendBtn: 'Send',
+
+    // WhatsApp Popup Widget
+    whatsappPopupTitle: 'Chat with Us on WhatsApp',
+    whatsappPopupSubtitle: 'Available 24/7 for instant inquiries and reservations',
+    whatsappStartBtn: 'Start Chat Now',
 
     // Footer
     footerAboutTitle: 'About Joura Travel',
@@ -306,10 +612,28 @@ export function LanguageProvider({ children }) {
     return translations[lang]?.[key] || translations['ar']?.[key] || key;
   };
 
+  const translateDestName = (arabicName) => {
+    if (lang === 'ar') return arabicName;
+    return destinationMap[arabicName] || arabicName;
+  };
+
+  const translateCategoryName = (arabicCat) => {
+    if (lang === 'ar') return arabicCat;
+    return categoryMap[arabicCat] || arabicCat;
+  };
+
   const isRtl = lang === 'ar';
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, toggleLanguage, t, isRtl }}>
+    <LanguageContext.Provider value={{ 
+      lang, 
+      setLang, 
+      toggleLanguage, 
+      t, 
+      translateDestName,
+      translateCategoryName,
+      isRtl 
+    }}>
       {children}
     </LanguageContext.Provider>
   );

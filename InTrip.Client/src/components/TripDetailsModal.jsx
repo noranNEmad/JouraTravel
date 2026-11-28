@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { bookingsApi } from '../api';
 import { sendTelegramNotification } from '../utils/telegramNotification';
+import { useLanguage } from '../context/LanguageContext';
 
 function WhatsAppIcon({ className = "w-5 h-5" }) {
   return (
@@ -17,6 +18,7 @@ function WhatsAppIcon({ className = "w-5 h-5" }) {
 }
 
 export default function TripDetailsModal({ trip, onClose, user, onBookingSuccess }) {
+  const { isRtl, t, translateDestName } = useLanguage();
   const [peopleCount, setPeopleCount] = useState(1);
   const [customerName, setCustomerName] = useState(user ? user.fullName : '');
   const [customerEmail, setCustomerEmail] = useState(user ? user.email : '');
@@ -285,7 +287,7 @@ tel:${customerPhone}`;
   return (
     <div 
       onClick={onClose}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex justify-center items-start p-3 sm:p-6 text-right font-['Cairo',sans-serif]"
+      className={`fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex justify-center items-start p-3 sm:p-6 ${isRtl ? 'text-right' : 'text-left'} font-['Cairo',sans-serif]`}
     >
       <div 
         onClick={(e) => e.stopPropagation()}
@@ -295,8 +297,8 @@ tel:${customerPhone}`;
         <button
           type="button"
           onClick={onClose}
-          aria-label="إغلاق النافذة"
-          className="absolute top-4 left-4 z-30 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 hover:text-rose-600 shadow-xl border border-slate-200/80 flex items-center justify-center transition-all transform hover:scale-110 active:scale-95 cursor-pointer"
+          aria-label={isRtl ? "إغلاق النافذة" : "Close"}
+          className={`absolute top-4 ${isRtl ? 'left-4' : 'right-4'} z-30 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 hover:text-rose-600 shadow-xl border border-slate-200/80 flex items-center justify-center transition-all transform hover:scale-110 active:scale-95 cursor-pointer`}
         >
           <X className="w-6 h-6 stroke-[2.5]" />
         </button>
@@ -310,13 +312,13 @@ tel:${customerPhone}`;
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
 
-          <div className="absolute bottom-6 right-6 left-6 text-white">
+          <div className={`absolute bottom-6 ${isRtl ? 'right-6 left-6 text-right' : 'left-6 right-6 text-left'} text-white`}>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-lg">
-                {trip.destination ? trip.destination.name : 'وجهة مميزة'}
+                {trip.destination ? translateDestName(trip.destination.name) : (isRtl ? 'وجهة مميزة' : 'Top Destination')}
               </span>
               <span className="bg-white/20 backdrop-blur-md text-xs px-3 py-1 rounded-lg flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-amber-400" /> {trip.durationDays} أيام / {trip.durationNights} ليالي
+                <Clock className="w-3.5 h-3.5 text-amber-400" /> {trip.durationDays} {t('days')} / {trip.durationNights} {t('nights')}
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black">{trip.title}</h2>
@@ -329,7 +331,7 @@ tel:${customerPhone}`;
           {/* Details Column (Right side in RTL) */}
           <div className="lg:col-span-2 space-y-8">
             <div>
-              <h3 className="text-lg font-black text-slate-900 mb-2">عن الرحلة</h3>
+              <h3 className="text-lg font-black text-slate-900 mb-2">{isRtl ? 'عن الرحلة' : 'About the Trip'}</h3>
               <p className="text-sm text-slate-600 leading-relaxed">{trip.description}</p>
             </div>
 
@@ -337,9 +339,9 @@ tel:${customerPhone}`;
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <Building2 className="w-5 h-5 text-[#0a3871]" />
-                <h3 className="text-lg font-black text-slate-900">الفنادق والأسعار وصور الغرف</h3>
+                <h3 className="text-lg font-black text-slate-900">{isRtl ? 'الفنادق والأسعار وصور الغرف' : 'Hotels, Pricing & Room Photos'}</h3>
               </div>
-              <p className="text-xs text-slate-500 mb-4">اضغط على أي فندق لاختياره ومعاينة مستوى الإقامة والغرفة:</p>
+              <p className="text-xs text-slate-500 mb-4">{isRtl ? 'اضغط على أي فندق لاختياره ومعاينة مستوى الإقامة والغرفة:' : 'Click any hotel to choose it and preview room quality:'}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {hotelOptions.map((hotel, idx) => (
@@ -360,8 +362,8 @@ tel:${customerPhone}`;
                           alt={hotel.name} 
                           className="w-full h-full object-cover group-hover/h:scale-105 transition duration-300"
                         />
-                        <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
-                          غرفة فندقية
+                        <div className={`absolute top-2 ${isRtl ? 'right-2' : 'left-2'} bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md`}>
+                          {isRtl ? 'غرفة فندقية' : 'Hotel Room'}
                         </div>
                       </div>
                     )}
@@ -370,7 +372,7 @@ tel:${customerPhone}`;
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="text-[10px] font-bold bg-[#0a3871] text-white px-2 py-0.5 rounded-md">
-                            {hotel.tag || 'فندق متاح'}
+                            {hotel.tag || (isRtl ? 'فندق متاح' : 'Available')}
                           </span>
                           <span className="text-xs text-amber-500 font-bold">
                             {'★'.repeat(hotel.stars || 4)}
@@ -382,13 +384,13 @@ tel:${customerPhone}`;
                       </div>
 
                       <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span className="text-slate-400 text-[11px]">الفارق:</span>
+                        <span className="text-slate-400 text-[11px]">{isRtl ? 'الفارق:' : 'Difference:'}</span>
                         <span className={`font-black ${hotel.priceDiff > 0 ? 'text-amber-600' : hotel.priceDiff < 0 ? 'text-emerald-600' : 'text-slate-700'}`}>
                           {hotel.priceDiff === 0 
-                            ? 'السعر الأساسي' 
+                            ? (isRtl ? 'السعر الأساسي' : 'Standard Rate')
                             : hotel.priceDiff > 0 
-                              ? `+ ${hotel.priceDiff} ج.م` 
-                              : `- ${Math.abs(hotel.priceDiff)} ج.م`}
+                              ? `+ ${hotel.priceDiff} ${t('egp')}` 
+                              : `- ${Math.abs(hotel.priceDiff)} ${t('egp')}`}
                         </span>
                       </div>
                     </div>
@@ -402,10 +404,10 @@ tel:${customerPhone}`;
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-xl font-black text-slate-900">
-                    برنامج الرحلة الـ {trip.durationDays} أيام
+                    {isRtl ? `برنامج الرحلة الـ ${trip.durationDays} أيام` : `${trip.durationDays}-Day Tour Itinerary`}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    اضغط على أي يوم لاستعراض الأنشطة والمزارات اليومية والصور المرافقة له
+                    {isRtl ? 'اضغط على أي يوم لاستعراض الأنشطة والمزارات اليومية والصور المرافقة له' : 'Click any day to browse daily activities, sights and media'}
                   </p>
                 </div>
               </div>
@@ -440,16 +442,16 @@ tel:${customerPhone}`;
                         <button
                           type="button"
                           onClick={() => setIsPlayingDayVideo(false)}
-                          className="absolute top-3 left-3 bg-black/80 hover:bg-black text-white text-[11px] font-bold px-3 py-1 rounded-full z-20 transition cursor-pointer border border-white/20 shadow-md backdrop-blur-sm"
+                          className={`absolute top-3 ${isRtl ? 'left-3' : 'right-3'} bg-black/80 hover:bg-black text-white text-[11px] font-bold px-3 py-1 rounded-full z-20 transition cursor-pointer border border-white/20 shadow-md backdrop-blur-sm`}
                         >
-                          إغلاق الفيديو ✕
+                          {isRtl ? 'إغلاق الفيديو ✕' : 'Close Video ✕'}
                         </button>
                       </div>
                     ) : (
                       <div 
                         onClick={() => setIsPlayingDayVideo(true)}
                         className="w-full h-full cursor-pointer relative"
-                        title="اضغط لتشغيل فيديو اليوم والأنشطة الترفيهية"
+                        title={isRtl ? "اضغط لتشغيل فيديو اليوم والأنشطة الترفيهية" : "Click to play today's activity video"}
                       >
                         <img 
                           src={activeDayImage} 
@@ -459,7 +461,7 @@ tel:${customerPhone}`;
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                         
                         {/* Shorts Badge matching in-trip.com */}
-                        <div className="absolute top-4 right-4 bg-black/70 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/20 shadow-lg">
+                        <div className={`absolute top-4 ${isRtl ? 'right-4' : 'left-4'} bg-black/70 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/20 shadow-lg`}>
                           <Play className="w-3.5 h-3.5 fill-red-500 text-red-500" />
                           <span className="tracking-wide">Shorts</span>
                         </div>
@@ -471,15 +473,15 @@ tel:${customerPhone}`;
                           </div>
                         </div>
 
-                        <div className="absolute bottom-5 inset-x-5 text-white text-right">
+                        <div className={`absolute bottom-5 inset-x-5 text-white ${isRtl ? 'text-right' : 'text-left'}`}>
                           <span className="text-[11px] font-black text-amber-400 block mb-1">
-                            معالم ومزارات اليوم {activeDay?.day || activeDayIdx + 1}
+                            {isRtl ? `معالم ومزارات اليوم ${activeDay?.day || activeDayIdx + 1}` : `Day ${activeDay?.day || activeDayIdx + 1} Attractions & Highlights`}
                           </span>
                           <h4 className="text-base font-black leading-snug drop-shadow-md">
                             {activeDay?.title}
                           </h4>
                           <span className="text-[10px] text-slate-300 mt-1 inline-flex items-center gap-1 font-semibold">
-                            <span>اضغط لمشاهدة فيديو النشاط</span>
+                            <span>{isRtl ? 'اضغط لمشاهدة فيديو النشاط' : 'Click to watch activity clip'}</span>
                             <span>▶</span>
                           </span>
                         </div>
@@ -491,7 +493,7 @@ tel:${customerPhone}`;
                   <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500 px-1">
                     <span className="flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>فيديو ترفيهي من صفحة Joura</span>
+                      <span>{isRtl ? 'فيديو ترفيهي من صفحة Joura' : 'Entertainment Reel from Joura'}</span>
                     </span>
                     <a
                       href="https://www.facebook.com/profile.php?id=61591247588071&ref=PROFILE_EDIT_xav_ig_profile_page_web#"
@@ -499,7 +501,7 @@ tel:${customerPhone}`;
                       rel="noopener noreferrer"
                       className="font-bold text-[#1877F2] hover:underline"
                     >
-                      صفحة فيسبوك ↗
+                      {isRtl ? 'صفحة فيسبوك ↗' : 'Facebook Page ↗'}
                     </a>
                   </div>
                 </div>
@@ -537,7 +539,7 @@ tel:${customerPhone}`;
                           }`}
                         >
                           <div className="flex items-center gap-2.5 font-black text-sm">
-                            <span>اليوم {item.day || idx + 1}:</span>
+                            <span>{isRtl ? `اليوم ${item.day || idx + 1}:` : `Day ${item.day || idx + 1}:`}</span>
                             <span className="font-bold">{item.title}</span>
                           </div>
 
@@ -580,7 +582,7 @@ tel:${customerPhone}`;
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4">
                 <h4 className="text-xs font-bold text-emerald-800 flex items-center gap-1.5 mb-2.5">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" /> تشمل الرحلة
+                  <CheckCircle className="w-4 h-4 text-emerald-600" /> {isRtl ? 'تشمل الرحلة' : 'Included in Trip'}
                 </h4>
                 <ul className="space-y-1.5 text-xs text-slate-700">
                   {included.map((inc, i) => (
@@ -594,7 +596,7 @@ tel:${customerPhone}`;
 
               <div className="bg-rose-50/70 border border-rose-100 rounded-2xl p-4">
                 <h4 className="text-xs font-bold text-rose-800 flex items-center gap-1.5 mb-2.5">
-                  <XCircle className="w-4 h-4 text-rose-600" /> لا تشمل الرحلة
+                  <XCircle className="w-4 h-4 text-rose-600" /> {isRtl ? 'لا تشمل الرحلة' : 'Not Included'}
                 </h4>
                 <ul className="space-y-1.5 text-xs text-slate-700">
                   {excluded.map((exc, i) => (
@@ -612,16 +614,16 @@ tel:${customerPhone}`;
               <div className="bg-amber-50/50 border border-amber-200/50 rounded-2xl p-4 flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold text-amber-900">مكان وموعد التجمع</h4>
+                  <h4 className="text-xs font-bold text-amber-900">{isRtl ? 'مكان وموعد التجمع' : 'Meeting Point & Timing'}</h4>
                   <p className="text-xs text-slate-600 mt-1">{trip.meetingPoint}</p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Booking Form Column (Left side in RTL) */}
+          {/* Booking Form Column */}
           <div className="lg:col-span-1">
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sticky top-6 shadow-sm text-right">
+            <div className={`bg-slate-50 border border-slate-200 rounded-3xl p-6 sticky top-6 shadow-sm ${isRtl ? 'text-right' : 'text-left'}`}>
               
               {bookingSuccessData ? (
                 <div className="bg-white border-2 border-emerald-500/30 p-6 rounded-3xl text-center space-y-4 animate-in fade-in zoom-in-95 shadow-xl">
@@ -631,37 +633,37 @@ tel:${customerPhone}`;
                   
                   <div>
                     <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
-                      كود الحجز: #{bookingSuccessData.bookingRef}
+                      {isRtl ? `كود الحجز: #${bookingSuccessData.bookingRef}` : `Booking Ref: #${bookingSuccessData.bookingRef}`}
                     </span>
                     <h3 className="text-xl font-black text-slate-900 mt-2">
-                      تم تأكيد وإرسال طلبك بنجاح! 🚀
+                      {isRtl ? 'تم تأكيد وإرسال طلبك بنجاح! 🚀' : 'Reservation Submitted Successfully! 🚀'}
                     </h3>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                      تم تحويل بيانات طلبك بالكامل إلى رقم واتساب الإدارة:
+                      {isRtl ? 'تم تحويل بيانات طلبك بالكامل إلى رقم واتساب الإدارة:' : 'Your request details have been prepared for WhatsApp support:'}
                       <br />
                       <strong dir="ltr" className="text-emerald-700 font-black text-sm block mt-0.5">01025924914 (+20 10 25924914)</strong>
                     </p>
                   </div>
 
                   {/* Summary Card */}
-                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-right text-xs space-y-2 text-slate-700">
+                  <div className={`bg-slate-50 p-4 rounded-2xl border border-slate-200 ${isRtl ? 'text-right' : 'text-left'} text-xs space-y-2 text-slate-700`}>
                     <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
-                      <span className="text-slate-400">اسم العميل:</span>
+                      <span className="text-slate-400">{isRtl ? 'اسم العميل:' : 'Customer Name:'}</span>
                       <span className="font-bold text-slate-900">{bookingSuccessData.customerName}</span>
                     </div>
                     <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
-                      <span className="text-slate-400">رقم الهاتف للتواصل:</span>
+                      <span className="text-slate-400">{isRtl ? 'رقم الهاتف للتواصل:' : 'Phone Number:'}</span>
                       <a href={`tel:${bookingSuccessData.customerPhone}`} className="font-bold text-blue-700 hover:underline">
                         {bookingSuccessData.customerPhone}
                       </a>
                     </div>
                     <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
-                      <span className="text-slate-400">الفندق والإقامة:</span>
+                      <span className="text-slate-400">{isRtl ? 'الفندق والإقامة:' : 'Accommodation:'}</span>
                       <span className="font-medium text-slate-800 truncate max-w-[190px]">{bookingSuccessData.selectedHotel}</span>
                     </div>
                     <div className="flex justify-between pt-1 font-bold">
-                      <span className="text-slate-500">المبلغ الإجمالي:</span>
-                      <span className="font-black text-[#0a3871] text-sm">{bookingSuccessData.finalTotalPrice?.toLocaleString()} ج.م</span>
+                      <span className="text-slate-500">{isRtl ? 'المبلغ الإجمالي:' : 'Total Amount:'}</span>
+                      <span className="font-black text-[#0a3871] text-sm">{bookingSuccessData.finalTotalPrice?.toLocaleString()} {t('egp')}</span>
                     </div>
                   </div>
 
@@ -674,7 +676,7 @@ tel:${customerPhone}`;
                       className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-black py-3 px-4 rounded-xl shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2 text-xs cursor-pointer"
                     >
                       <WhatsAppIcon className="w-5 h-5 text-white" />
-                      <span>إرسال البيانات إلى واتساب 01025924914</span>
+                      <span>{isRtl ? 'إرسال البيانات إلى واتساب 01025924914' : 'Send to WhatsApp +20 10 25924914'}</span>
                     </a>
 
                     <button
@@ -682,7 +684,7 @@ tel:${customerPhone}`;
                       onClick={onClose}
                       className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition text-xs cursor-pointer"
                     >
-                      إغلاق ومتابعة التصفح
+                      {isRtl ? 'إغلاق ومتابعة التصفح' : 'Close and Browse Trips'}
                     </button>
                   </div>
                 </div>
@@ -690,13 +692,13 @@ tel:${customerPhone}`;
                 <>
                   {/* Header & Price per person */}
                   <div className="border-b border-slate-200 pb-4 mb-4">
-                    <span className="text-xs text-slate-500">سعر الفرد</span>
+                    <span className="text-xs text-slate-500">{isRtl ? 'سعر الفرد' : 'Price per person'}</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
                       <span className="text-3xl font-black text-slate-900">{basePricePerPerson.toLocaleString()}</span>
-                      <span className="text-xs font-bold text-slate-600">ج.م</span>
+                      <span className="text-xs font-bold text-slate-600">{t('egp')}</span>
                     </div>
                     <div className="mt-2 text-xs text-emerald-700 font-semibold bg-emerald-100/60 px-2 py-0.5 rounded-lg inline-block">
-                      متاح {trip.availableSeats} مقاعد
+                      {isRtl ? `متاح ${trip.availableSeats} مقاعد` : `${trip.availableSeats} seats available`}
                     </div>
                   </div>
 
@@ -711,7 +713,7 @@ tel:${customerPhone}`;
                 
                 {/* 1. عدد الأفراد */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">عدد الأفراد</label>
+                  <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'عدد الأفراد' : 'Number of Guests'}</label>
                   <div className="flex items-center justify-between bg-white border border-slate-300 rounded-xl p-1.5">
                     <button
                       type="button"
@@ -720,7 +722,7 @@ tel:${customerPhone}`;
                     >
                       -
                     </button>
-                    <span className="font-black text-slate-900 text-sm">{peopleCount} أفراد</span>
+                    <span className="font-black text-slate-900 text-sm">{peopleCount} {isRtl ? 'أفراد' : 'guests'}</span>
                     <button
                       type="button"
                       onClick={() => setPeopleCount(Math.min(trip.availableSeats, peopleCount + 1))}
@@ -735,7 +737,7 @@ tel:${customerPhone}`;
                 <div>
                   <label className="block font-bold text-slate-700 mb-1 flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-[#0a3871]" />
-                    <span>تاريخ السفر المطلوب</span>
+                    <span>{isRtl ? 'تاريخ السفر المطلوب' : 'Selected Travel Date'}</span>
                   </label>
                   <input
                     type="date"
@@ -750,7 +752,7 @@ tel:${customerPhone}`;
                 <div>
                   <label className="block font-bold text-slate-700 mb-1 flex items-center gap-1">
                     <Building2 className="w-3.5 h-3.5 text-[#0a3871]" />
-                    <span>الفندق المختار</span>
+                    <span>{isRtl ? 'الفندق المختار' : 'Hotel Option'}</span>
                   </label>
                   <select
                     value={selectedHotel}
@@ -762,7 +764,7 @@ tel:${customerPhone}`;
                   >
                     {hotelOptions.map((h, i) => (
                       <option key={h.id || i} value={h.name}>
-                        {h.name} {h.priceDiff > 0 ? `(+${h.priceDiff} ج.م)` : h.priceDiff < 0 ? `(-${Math.abs(h.priceDiff)} ج.م)` : ''}
+                        {h.name} {h.priceDiff > 0 ? `(+${h.priceDiff} ${t('egp')})` : h.priceDiff < 0 ? `(-${Math.abs(h.priceDiff)} ${t('egp')})` : ''}
                       </option>
                     ))}
                   </select>
@@ -780,7 +782,7 @@ tel:${customerPhone}`;
                     />
                     <label htmlFor="isCouples" className="font-black text-amber-950 flex items-center gap-1 cursor-pointer">
                       <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-                      <span>حجز كابلز / متزوجين (Couples)</span>
+                      <span>{isRtl ? 'حجز كابلز / متزوجين (Couples)' : 'Couples / Married Booking'}</span>
                     </label>
                   </div>
 
@@ -788,17 +790,17 @@ tel:${customerPhone}`;
                     <div className="space-y-2 pt-1 animate-in fade-in duration-200">
                       <div className="bg-white/80 p-2 rounded-xl text-[11px] text-amber-900 border border-amber-200/60 flex items-start gap-1.5">
                         <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                        <span>تنبيه الفندق: يشترط إبراز قسيمة الزواج أو إثبات الزواج في بطاقة الرقم القومي عند التسكين.</span>
+                        <span>{isRtl ? 'تنبيه الفندق: يشترط إبراز قسيمة الزواج أو إثبات الزواج في بطاقة الرقم القومي عند التسكين.' : 'Hotel rule: Proof of marriage is required during check-in.'}</span>
                       </div>
 
                       <div>
                         <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          رقم قسيمة الزواج أو تأكيد الإثبات
+                          {isRtl ? 'رقم قسيمة الزواج أو تأكيد الإثبات' : 'Marriage Certificate or ID Proof Note'}
                         </label>
                         <input
                           type="text"
                           required={isCouples}
-                          placeholder="رقم القسيمة أو ملاحظة إثبات الزواج..."
+                          placeholder={isRtl ? "رقم القسيمة أو ملاحظة إثبات الزواج..." : "Marriage certificate note..."}
                           value={marriageProofNote}
                           onChange={(e) => setMarriageProofNote(e.target.value)}
                           className="w-full px-3 py-1.5 bg-white border border-amber-300 rounded-xl text-xs font-semibold focus:outline-none"
@@ -810,48 +812,48 @@ tel:${customerPhone}`;
 
                 {/* Name */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">الاسم بالكامل</label>
+                  <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'الاسم بالكامل' : 'Full Name'}</label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute right-3 top-2.5" />
+                    <User className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-2.5`} />
                     <input
                       type="text"
                       required
-                      placeholder="اسم الحاجز"
+                      placeholder={isRtl ? "اسم الحاجز" : "Your Name"}
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full pr-9 pl-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                      className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 bg-white border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]`}
                     />
                   </div>
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">رقم الهاتف (واتساب)</label>
+                  <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'رقم الهاتف (واتساب)' : 'Phone Number (WhatsApp)'}</label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-slate-400 absolute right-3 top-2.5" />
+                    <Phone className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-2.5`} />
                     <input
                       type="tel"
                       required
                       placeholder="01xxxxxxxxx"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full pr-9 pl-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                      className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 bg-white border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]`}
                     />
                   </div>
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                  <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'البريد الإلكتروني' : 'Email Address'}</label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-2.5" />
+                    <Mail className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-2.5`} />
                     <input
                       type="email"
                       required
                       placeholder="name@example.com"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      className="w-full pr-9 pl-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]"
+                      className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2 bg-white border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-[#0a3871]`}
                     />
                   </div>
                 </div>
@@ -860,12 +862,12 @@ tel:${customerPhone}`;
                 <div>
                   <label className="block font-bold text-slate-700 mb-1 flex items-center gap-1">
                     <Tag className="w-3.5 h-3.5 text-amber-600" />
-                    <span>قسيمة الخصم (Promo Code)</span>
+                    <span>{isRtl ? 'قسيمة الخصم (Promo Code)' : 'Discount Promo Code'}</span>
                   </label>
                   <div className="flex gap-1.5">
                     <input
                       type="text"
-                      placeholder="كود الخصم (مثال: JOURA10)"
+                      placeholder={isRtl ? "كود الخصم (مثال: JOURA10)" : "Promo code (e.g. JOURA10)"}
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
                       className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl font-bold uppercase text-xs focus:outline-none focus:border-[#0a3871]"
@@ -875,14 +877,14 @@ tel:${customerPhone}`;
                       onClick={handleApplyCoupon}
                       className="bg-[#0a3871] hover:bg-[#0052cc] text-white px-3 py-1.5 rounded-xl font-bold text-xs transition cursor-pointer"
                     >
-                      تطبيق
+                      {isRtl ? 'تطبيق' : 'Apply'}
                     </button>
                   </div>
 
                   {appliedCoupon && (
                     <div className="mt-1 text-[11px] text-emerald-700 font-bold flex items-center gap-1">
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{appliedCoupon.label} (-{appliedCoupon.discount} ج.م)</span>
+                      <span>{appliedCoupon.label} (-{appliedCoupon.discount} {t('egp')})</span>
                     </div>
                   )}
 
@@ -895,10 +897,10 @@ tel:${customerPhone}`;
 
                 {/* Additional Details */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">تفاصيل إضافية أو طلبات خاصة</label>
+                  <label className="block font-bold text-slate-700 mb-1">{isRtl ? 'تفاصيل إضافية أو طلبات خاصة' : 'Special Requests or Notes'}</label>
                   <textarea
                     rows={2}
-                    placeholder="أي رغبات بخصوص الغرفة، سرير إضافي، أماكن الباص..."
+                    placeholder={isRtl ? "أي رغبات بخصوص الغرفة، سرير إضافي، أماكن الباص..." : "Any preferences regarding room, extra bed, bus seats..."}
                     value={additionalDetails}
                     onChange={(e) => setAdditionalDetails(e.target.value)}
                     className="w-full p-2 bg-white border border-slate-300 rounded-xl font-medium focus:outline-none focus:border-[#0a3871]"
@@ -908,20 +910,20 @@ tel:${customerPhone}`;
                 {/* Total Box */}
                 <div className="bg-amber-100/70 border border-amber-200/80 p-3.5 rounded-2xl space-y-1 text-amber-950">
                   <div className="flex justify-between items-center text-xs">
-                    <span>المجموع الأساسي:</span>
-                    <span>{subtotal.toLocaleString()} ج.م</span>
+                    <span>{isRtl ? 'المجموع الأساسي:' : 'Subtotal:'}</span>
+                    <span>{subtotal.toLocaleString()} {t('egp')}</span>
                   </div>
 
                   {appliedCoupon && (
                     <div className="flex justify-between items-center text-xs text-emerald-700 font-bold">
-                      <span>الخصم المطبق:</span>
-                      <span>- {discountAmount.toLocaleString()} ج.م</span>
+                      <span>{isRtl ? 'الخصم المطبق:' : 'Applied Discount:'}</span>
+                      <span>- {discountAmount.toLocaleString()} {t('egp')}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center pt-2 border-t border-amber-300/60 font-black">
-                    <span className="text-xs">المبلغ الإجمالي النهائي:</span>
-                    <span className="text-xl text-[#0a3871] font-black">{finalTotalPrice.toLocaleString()} ج.م</span>
+                    <span className="text-xs">{isRtl ? 'المبلغ الإجمالي النهائي:' : 'Final Total Amount:'}</span>
+                    <span className="text-xl text-[#0a3871] font-black">{finalTotalPrice.toLocaleString()} {t('egp')}</span>
                   </div>
                 </div>
 
@@ -931,7 +933,7 @@ tel:${customerPhone}`;
                   disabled={loading}
                   className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black py-3 rounded-xl shadow-lg shadow-amber-500/25 transition cursor-pointer disabled:opacity-50 text-sm"
                 >
-                  {loading ? 'جاري تأكيد الحجز...' : 'تأكيد الحجز الآن (Book Now)'}
+                  {loading ? (isRtl ? 'جاري تأكيد الحجز...' : 'Confirming...') : (isRtl ? 'تأكيد الحجز الآن (Book Now)' : 'Confirm Booking Now')}
                 </button>
 
                 <button
@@ -939,7 +941,7 @@ tel:${customerPhone}`;
                   onClick={onClose}
                   className="w-full py-1 text-xs font-bold text-slate-400 hover:text-slate-700 text-center transition cursor-pointer"
                 >
-                  إلغاء وإغلاق النافذة
+                  {isRtl ? 'إلغاء وإغلاق النافذة' : 'Cancel and Close'}
                 </button>
               </form>
             </>
