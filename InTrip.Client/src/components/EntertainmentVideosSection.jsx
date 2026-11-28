@@ -453,78 +453,92 @@ export default function EntertainmentVideosSection({
           onClick={() => setSelectedVideo(null)}
         >
           <div 
-            className="relative w-full max-w-[420px] max-h-[96vh] bg-slate-950 rounded-3xl overflow-hidden shadow-2xl border border-white/20 flex flex-col"
+            className="relative w-fit max-w-[95vw] h-[94vh] max-h-[880px] bg-slate-950 rounded-3xl overflow-hidden shadow-2xl border border-white/20 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-3.5 bg-slate-900 border-b border-white/10 text-white shrink-0">
-              <div className="text-right">
-                <span className="text-[10px] text-[#d4af37] font-bold block">
-                  📍 {selectedVideo.destination}
-                </span>
-                <h3 className="font-black text-xs sm:text-sm text-white line-clamp-1">
-                  {selectedVideo.title}
-                </h3>
+            <div className="p-3 sm:p-3.5 bg-slate-900/95 border-b border-white/10 text-white shrink-0">
+              <div className="flex items-center justify-between gap-3 mb-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-[11px] font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2.5 py-0.5 rounded-full truncate">
+                    📍 {selectedVideo.destination}
+                  </span>
+                  {selectedVideo.isOfficialReel && (
+                    <span className="text-[10px] font-bold text-blue-300 bg-[#1877F2]/20 border border-blue-400/30 px-2 py-0.5 rounded-full shrink-0">
+                      ⭐ ريل فيسبوك
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={selectedVideo.facebookPostUrl || facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#1877F2] hover:bg-blue-600 text-white px-3 py-1.5 rounded-xl transition shadow whitespace-nowrap"
+                  >
+                    <span>عرض في فيسبوك</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVideo(null)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+                    title={isRtl ? "إغلاق" : "Close"}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={selectedVideo.facebookPostUrl || facebookUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold bg-[#1877F2] hover:bg-blue-600 text-white px-2.5 py-1.5 rounded-xl transition"
-                >
-                  <span>عرض في فيسبوك</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedVideo(null)}
-                  className="p-1 rounded-full hover:bg-white/10 text-white transition cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              {/* Title on its own row - completely preventing any collision */}
+              <h3 className="font-bold text-xs sm:text-sm text-slate-100 leading-snug line-clamp-2">
+                {selectedVideo.title}
+              </h3>
             </div>
 
             {/* Video Player Container (True 9:16 Vertical Reel, Full View Without Any Cropping) */}
-            <div className="relative aspect-9/16 max-h-[66vh] bg-black flex items-center justify-center overflow-hidden shrink-0">
-              {selectedVideo.localVideoUrl ? (
-                <video
-                  src={selectedVideo.localVideoUrl}
-                  poster={selectedVideo.poster}
-                  controls
-                  autoPlay
-                  playsInline
-                  loop
-                  className="w-full h-full object-contain bg-black"
-                />
-              ) : selectedVideo.videoEmbedUrl ? (
-                <iframe
-                  src={selectedVideo.videoEmbedUrl}
-                  title={selectedVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  scrolling="no"
-                  frameBorder="0"
-                  className="w-full h-full border-0 object-contain"
-                />
-              ) : (
-                <div className="text-center p-6 text-white">
-                  <Play className="w-12 h-12 mx-auto text-amber-400 mb-2" />
-                  <p className="text-xs">{selectedVideo.title}</p>
-                </div>
-              )}
+            <div className="flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden p-0">
+              <div className="h-full aspect-[9/16] max-w-full bg-black flex items-center justify-center overflow-hidden">
+                {selectedVideo.localVideoUrl ? (
+                  <video
+                    src={selectedVideo.localVideoUrl}
+                    poster={selectedVideo.poster}
+                    controls
+                    autoPlay
+                    playsInline
+                    loop
+                    className="w-full h-full object-contain bg-black"
+                  />
+                ) : selectedVideo.videoEmbedUrl ? (
+                  <iframe
+                    src={selectedVideo.videoEmbedUrl}
+                    title={selectedVideo.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    scrolling="no"
+                    frameBorder="0"
+                    className="w-full h-full border-0 bg-black"
+                  />
+                ) : (
+                  <div className="text-center p-6 text-white">
+                    <Play className="w-12 h-12 mx-auto text-amber-400 mb-2" />
+                    <p className="text-xs">{selectedVideo.title}</p>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Modal Footer Description */}
-            <div className="p-3.5 bg-slate-900 border-t border-white/10 text-right overflow-y-auto">
-              <p className="text-[11px] text-slate-300 leading-relaxed mb-2">
-                {selectedVideo.description}
-              </p>
+            <div className="p-3 sm:p-3.5 bg-slate-900 border-t border-white/10 text-right shrink-0">
+              {selectedVideo.description && (
+                <p className="text-[11px] text-slate-300 leading-relaxed mb-2 line-clamp-2">
+                  {selectedVideo.description}
+                </p>
+              )}
 
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-white/5">
+              <div className="flex items-center justify-between text-xs pt-1.5 border-t border-white/5">
                 <div className="flex items-center gap-4 text-slate-400">
                   <span className="flex items-center gap-1 text-red-400 font-bold">
                     <Heart className="w-3.5 h-3.5 fill-red-400" /> {selectedVideo.likes}
