@@ -13,6 +13,7 @@ import MyBookingsModal from './components/MyBookingsModal';
 import AdminDashboard from './components/AdminDashboard';
 import ReviewsSection from './components/ReviewsSection';
 import EntertainmentVideosSection from './components/EntertainmentVideosSection';
+import LiveWeatherWidget from './components/LiveWeatherWidget';
 import ChatAiWidget from './components/ChatAiWidget';
 import WhatsAppPopupWidget from './components/WhatsAppPopupWidget';
 import Footer from './components/Footer';
@@ -115,6 +116,23 @@ export default function App() {
     const element = document.getElementById('trips-section');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleSelectCityWeather = (cityName) => {
+    const matched = destinations.find(d => 
+      d.name === cityName || 
+      d.name.includes(cityName) || 
+      cityName.includes(d.name)
+    );
+    if (matched) {
+      handleSelectDestination(matched.id);
+    } else {
+      setActiveTab('home');
+      const element = document.getElementById('trips-section');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   };
 
@@ -234,6 +252,9 @@ export default function App() {
           />
 
           <Features />
+
+          {/* Live Weather Widget for Top Tourist Destinations */}
+          <LiveWeatherWidget onSelectCity={handleSelectCityWeather} />
 
           <DestinationsSection
             destinations={destinations}

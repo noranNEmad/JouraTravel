@@ -4,6 +4,7 @@ import {
   Filter, CheckCircle2, MapPin, Clock 
 } from 'lucide-react';
 import TripCard from './TripCard';
+import LiveWeatherWidget from './LiveWeatherWidget';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function DomesticPage({ trips, onSelectTrip, initialSeason = null }) {
@@ -193,6 +194,18 @@ export default function DomesticPage({ trips, onSelectTrip, initialSeason = null
             </button>
           </div>
 
+        </div>
+
+        {/* Live Weather Widget for Top Tourist Destinations */}
+        <div className="my-8">
+          <LiveWeatherWidget onSelectCity={(city) => {
+            if (city.includes('شرم') || city.includes('دهب')) {
+              setSelectedSeason('summer');
+            } else if (city.includes('سيوة') || city.includes('الأقصر')) {
+              setSelectedSeason('winter');
+            }
+            scrollToTrips();
+          }} />
         </div>
 
         {/* Trips Display Section */}
