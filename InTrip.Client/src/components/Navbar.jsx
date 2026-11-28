@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  ChevronDown, ChevronLeft, MapPin, User, LogOut, ShieldCheck, 
-  Calendar, Phone, Compass 
+  ChevronDown, ChevronLeft, ChevronRight, MapPin, User, LogOut, ShieldCheck, 
+  Calendar, Phone, Compass, Globe 
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar({ 
   user, 
@@ -15,10 +16,13 @@ export default function Navbar({
   onSelectSeason,
   onSelectReligiousTab
 }) {
+  const { lang, toggleLanguage, t, isRtl } = useLanguage();
   const [domesticOpen, setDomesticOpen] = useState(false);
   const [religiousOpen, setReligiousOpen] = useState(false);
   const domesticRef = useRef(null);
   const religiousRef = useRef(null);
+
+  const ArrowIcon = isRtl ? ChevronLeft : ChevronRight;
 
   // Close dropdowns on click outside
   useEffect(() => {
@@ -41,15 +45,15 @@ export default function Navbar({
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-[#d4af37] font-semibold">
-              <Compass className="w-3.5 h-3.5" /> أفضل عروض الرحلات والسياحة مع جورا ترافيل
+              <Compass className="w-3.5 h-3.5" /> {t('topAnnouncement')}
             </span>
             <span className="hidden md:inline text-white/30">|</span>
             <a href="tel:+201025924914" className="hidden md:inline-flex items-center gap-1.5 hover:text-[#d4af37] transition font-bold">
-              <span>خدمة العملاء والحجز:</span>
+              <span>{t('customerSupport')}</span>
               <span dir="ltr" className="font-mono text-[#d4af37] tracking-wider font-extrabold">+20 10 25924914</span>
             </a>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <a 
               href="https://wa.me/201025924914" 
               target="_blank" 
@@ -57,9 +61,18 @@ export default function Navbar({
               className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-bold transition"
             >
               <Phone className="w-3 h-3" />
-              <span>تواصل عبر الواتساب:</span>
+              <span>{t('whatsappSupport')}</span>
               <span dir="ltr" className="font-mono tracking-wider font-extrabold">01025924914</span>
             </a>
+
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-1 text-[11px] text-amber-300 hover:text-amber-200 font-bold transition cursor-pointer bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded-full"
+              title={lang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
+            >
+              <Globe className="w-3 h-3" />
+              <span>{lang === 'ar' ? 'English (EN)' : 'العربية (AR)'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -67,7 +80,7 @@ export default function Navbar({
       {/* Main Navbar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         
-        {/* Right side: Brand Logo & Navigation Links (RTL layout) */}
+        {/* Brand Logo & Navigation Links */}
         <div className="flex items-center gap-4 lg:gap-6 xl:gap-8">
           
           {/* Joura Travel Logo matching uploaded image */}
@@ -79,7 +92,7 @@ export default function Navbar({
               <img src="/joura-logo.jpg" alt="Joura Travel" className="w-full h-full object-cover" />
             </div>
 
-            <div className="text-right leading-tight whitespace-nowrap">
+            <div className={`leading-tight whitespace-nowrap ${isRtl ? 'text-right' : 'text-left'}`}>
               <div className="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
                 <span className="text-white drop-shadow-sm">Joura</span>
                 <span className="text-[#d4af37] font-bold drop-shadow-sm">Travel</span>
@@ -105,7 +118,7 @@ export default function Navbar({
                 activeTab === 'home' ? 'text-amber-400 font-extrabold' : 'text-white'
               }`}
             >
-              الرئيسية
+              {t('home')}
             </button>
 
             {/* 2. السياحة الداخلية with click toggle */}
@@ -121,43 +134,43 @@ export default function Navbar({
                   activeTab === 'domestic' ? 'text-amber-400 font-extrabold' : 'text-white hover:text-amber-400'
                 }`}
               >
-                <span className="whitespace-nowrap">السياحة الداخلية</span>
+                <span className="whitespace-nowrap">{t('domestic')}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-200 shrink-0 ${domesticOpen ? 'rotate-180 text-amber-400' : ''}`} />
               </button>
 
-              {/* Dropdown Menu - exact style from screenshot */}
+              {/* Dropdown Menu */}
               {domesticOpen && (
                 <div 
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute top-full right-0 w-48 bg-white text-slate-800 rounded-xl shadow-2xl py-2 border border-slate-100 animate-in fade-in zoom-in-95 duration-150 z-50"
+                  className={`absolute top-full ${isRtl ? 'right-0' : 'left-0'} w-52 bg-white text-slate-800 rounded-xl shadow-2xl py-2 border border-slate-100 animate-in fade-in zoom-in-95 duration-150 z-50`}
                 >
                   <button
                     onClick={() => { setActiveTab('domestic'); setDomesticOpen(false); }}
-                    className="w-full text-right px-4 py-2 text-[11px] font-bold text-amber-600 hover:bg-amber-50 flex items-center justify-between transition cursor-pointer border-b border-slate-100"
+                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-4 py-2 text-[11px] font-bold text-amber-600 hover:bg-amber-50 flex items-center justify-between transition cursor-pointer border-b border-slate-100`}
                   >
-                    <span>عرض كافة رحلات مصر</span>
-                    <ChevronLeft className="w-3.5 h-3.5 text-amber-500" />
+                    <span>{isRtl ? 'عرض كافة رحلات مصر' : 'All Egypt Trips'}</span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-amber-500" />
                   </button>
                   <button
                     onClick={() => { onSelectSeason ? onSelectSeason('summer') : setActiveTab('domestic'); setDomesticOpen(false); }}
-                    className="w-full text-right px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer border-b border-slate-100"
+                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer border-b border-slate-100`}
                   >
-                    <span>رحلات الصيف</span>
-                    <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{isRtl ? 'رحلات الصيف والشواطئ' : 'Summer & Beach Trips'}</span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-slate-400" />
                   </button>
                   <button
                     onClick={() => { onSelectSeason ? onSelectSeason('winter') : setActiveTab('domestic'); setDomesticOpen(false); }}
-                    className="w-full text-right px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer border-b border-slate-100"
+                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer border-b border-slate-100`}
                   >
-                    <span>رحلات الشتاء</span>
-                    <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{isRtl ? 'رحلات الشتاء والنايل كروز' : 'Winter & Nile Cruise'}</span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-slate-400" />
                   </button>
                   <button
                     onClick={() => { onSelectSeason ? onSelectSeason('eid') : setActiveTab('domestic'); setDomesticOpen(false); }}
-                    className="w-full text-right px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer"
+                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer`}
                   >
-                    <span>رحلات العيد</span>
-                    <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{isRtl ? 'رحلات إجازات الأعياد' : 'Holiday & Eid Trips'}</span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-slate-400" />
                   </button>
                 </div>
               )}
@@ -176,7 +189,7 @@ export default function Navbar({
                   activeTab === 'religious' ? 'text-amber-400 font-extrabold' : 'text-white hover:text-amber-400'
                 }`}
               >
-                <span className="whitespace-nowrap">السياحة الدينية</span>
+                <span className="whitespace-nowrap">{t('religious')}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-200 shrink-0 ${religiousOpen ? 'rotate-180 text-amber-400' : ''}`} />
               </button>
 
@@ -184,27 +197,27 @@ export default function Navbar({
               {religiousOpen && (
                 <div 
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute top-full right-0 w-48 bg-white text-slate-800 rounded-xl shadow-2xl py-2 border border-slate-100 animate-in fade-in zoom-in-95 duration-150 z-50"
+                  className={`absolute top-full ${isRtl ? 'right-0' : 'left-0'} w-52 bg-white text-slate-800 rounded-xl shadow-2xl py-2 border border-slate-100 animate-in fade-in zoom-in-95 duration-150 z-50`}
                 >
                   <button
                     onClick={() => { 
                       onSelectReligiousTab ? onSelectReligiousTab('umrah') : setActiveTab('religious'); 
                       setReligiousOpen(false); 
                     }}
-                    className="w-full text-right px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer border-b border-slate-100"
+                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer border-b border-slate-100`}
                   >
-                    <span>برامج رحلات العمرة</span>
-                    <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{t('umrah')}</span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-slate-400" />
                   </button>
                   <button
                     onClick={() => { 
                       onSelectReligiousTab ? onSelectReligiousTab('hajj') : setActiveTab('religious'); 
                       setReligiousOpen(false); 
                     }}
-                    className="w-full text-right px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer"
+                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center justify-between transition cursor-pointer`}
                   >
-                    <span>رحلات الحج</span>
-                    <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{t('hajj')}</span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-slate-400" />
                   </button>
                 </div>
               )}
@@ -212,8 +225,8 @@ export default function Navbar({
 
             {/* 4. السياحة الخارجية */}
             <button
-              onClick={() => {
-                setActiveTab('outbound');
+              onClick={() => { 
+                setActiveTab('outbound'); 
                 setDomesticOpen(false);
                 setReligiousOpen(false);
               }}
@@ -221,13 +234,13 @@ export default function Navbar({
                 activeTab === 'outbound' ? 'text-amber-400 font-extrabold' : 'text-white'
               }`}
             >
-              السياحة الخارجية
+              {t('outbound')}
             </button>
 
-            {/* 5. الطيران والتأشيرات */}
+            {/* 5. الطيران و التأشيرات */}
             <button
-              onClick={() => {
-                setActiveTab('flights');
+              onClick={() => { 
+                setActiveTab('flights'); 
                 setDomesticOpen(false);
                 setReligiousOpen(false);
               }}
@@ -235,7 +248,7 @@ export default function Navbar({
                 activeTab === 'flights' ? 'text-amber-400 font-extrabold' : 'text-white'
               }`}
             >
-              الطيران و التأشيرات
+              {t('flights')}
             </button>
 
             {/* 6. فيديوهات ترفيهية */}
@@ -245,38 +258,50 @@ export default function Navbar({
                 setDomesticOpen(false);
                 setReligiousOpen(false);
                 setTimeout(() => {
-                  const el = document.getElementById('entertainment');
+                  const el = document.getElementById('entertainment-videos');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }, 100);
               }}
               className="flex items-center gap-1.5 hover:text-amber-400 transition cursor-pointer text-white whitespace-nowrap shrink-0"
             >
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
-              <span className="whitespace-nowrap">فيديوهات ترفيهية</span>
+              <span className="whitespace-nowrap">{t('videos')}</span>
             </button>
 
           </nav>
+
         </div>
 
-        {/* Left side: Auth / Admin Controls */}
+        {/* Left side: Auth & Language Switcher & Profile (RTL layout) */}
         <div className="flex items-center gap-3">
+          
+          {/* Language Toggle Button in main navbar */}
+          <button
+            onClick={toggleLanguage}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition cursor-pointer shrink-0 shadow-sm"
+            title={lang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
+          >
+            <Globe className="w-3.5 h-3.5 text-amber-400" />
+            <span className="font-extrabold">{lang === 'ar' ? 'English' : 'العربية'}</span>
+          </button>
+
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               {user.role === 'Admin' ? (
                 <button
                   onClick={onOpenAdmin}
-                  className="flex items-center gap-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md transition cursor-pointer"
+                  className="flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md transition cursor-pointer shrink-0"
                 >
                   <ShieldCheck className="w-4 h-4" />
-                  <span>لوحة الأدمن</span>
+                  <span>{t('adminPanel')}</span>
                 </button>
               ) : (
                 <button
                   onClick={onOpenMyBookings}
-                  className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer"
+                  className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0"
                 >
                   <Calendar className="w-4 h-4 text-amber-400" />
-                  <span>حجوزاتي</span>
+                  <span>{t('myBookings')}</span>
                 </button>
               )}
 
@@ -284,19 +309,19 @@ export default function Navbar({
                 <div className="w-7 h-7 rounded-lg bg-amber-500 text-slate-900 flex items-center justify-center text-xs font-black">
                   {user.fullName ? user.fullName[0].toUpperCase() : 'U'}
                 </div>
-                <div className="hidden sm:block text-right">
+                <div className={`hidden sm:block ${isRtl ? 'text-right' : 'text-left'}`}>
                   <p className="text-xs font-bold text-white leading-tight whitespace-nowrap">
-                    {user.fullName ? user.fullName.replace(/intrip/gi, 'Joura') : 'مستخدم'}
+                    {user.fullName ? user.fullName.replace(/intrip/gi, 'Joura') : (isRtl ? 'مستخدم' : 'User')}
                   </p>
                   <span className={`text-[10px] font-semibold whitespace-nowrap ${user.role === 'Admin' ? 'text-purple-300' : 'text-amber-300'}`}>
-                    {user.role === 'Admin' ? 'مدير النظام' : 'مسافر'}
+                    {user.role === 'Admin' ? t('systemAdmin') : t('traveler')}
                   </span>
                 </div>
               </div>
 
               <button
                 onClick={onLogout}
-                title="تسجيل الخروج"
+                title={t('logout')}
                 className="p-2 text-white/70 hover:text-rose-400 hover:bg-white/10 rounded-xl transition cursor-pointer"
               >
                 <LogOut className="w-5 h-5" />
@@ -308,13 +333,13 @@ export default function Navbar({
                 onClick={() => onOpenAuth('login')}
                 className="text-white hover:text-amber-400 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
               >
-                تسجيل الدخول
+                {t('login')}
               </button>
               <button
                 onClick={() => onOpenAuth('register')}
                 className="bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-900 font-black text-xs px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer"
               >
-                إنشاء حساب
+                {t('register')}
               </button>
             </div>
           )}
@@ -328,64 +353,47 @@ export default function Navbar({
           onClick={() => setActiveTab('home')}
           className={`${activeTab === 'home' ? 'text-amber-400' : 'text-slate-300'}`}
         >
-          الرئيسية
+          {t('home')}
         </button>
         <button
           onClick={() => setActiveTab('domestic')}
           className={`${activeTab === 'domestic' ? 'text-amber-400' : 'text-slate-300'}`}
         >
-          السياحة الداخلية
+          {t('domestic')}
         </button>
-        <div className="flex flex-col gap-1.5 py-1">
-          <button
-            onClick={() => {
-              if (onSelectReligiousTab) onSelectReligiousTab('umrah');
-              else setActiveTab('religious');
-            }}
-            className={`text-right text-xs font-bold transition flex items-center justify-between ${activeTab === 'religious' ? 'text-amber-400' : 'text-slate-300'}`}
-          >
-            <span>السياحة الدينية (العمرة والحج)</span>
-            <span className="text-[10px] text-amber-300 bg-amber-400/20 px-1.5 py-0.5 rounded">🕋 🕌</span>
-          </button>
-          <div className="flex items-center gap-3 pr-2 text-[11px]">
-            <button
-              onClick={() => onSelectReligiousTab ? onSelectReligiousTab('umrah') : setActiveTab('religious')}
-              className="text-slate-300 hover:text-amber-400 font-semibold"
-            >
-              • برامج العمرة
-            </button>
-            <button
-              onClick={() => onSelectReligiousTab ? onSelectReligiousTab('hajj') : setActiveTab('religious')}
-              className="text-slate-300 hover:text-amber-400 font-semibold"
-            >
-              • رحلات الحج
-            </button>
-          </div>
-        </div>
+        <button
+          onClick={() => {
+            if (onSelectReligiousTab) onSelectReligiousTab('umrah');
+            else setActiveTab('religious');
+          }}
+          className={`${activeTab === 'religious' ? 'text-amber-400' : 'text-slate-300'}`}
+        >
+          {t('religious')}
+        </button>
         <button
           onClick={() => setActiveTab('outbound')}
           className={`${activeTab === 'outbound' ? 'text-amber-400' : 'text-slate-300'}`}
         >
-          السياحة الخارجية
+          {t('outbound')}
         </button>
         <button
           onClick={() => setActiveTab('flights')}
           className={`${activeTab === 'flights' ? 'text-amber-400' : 'text-slate-300'}`}
         >
-          الطيران والتأشيرات
+          {t('flights')}
         </button>
         <button
           onClick={() => {
             setActiveTab('home');
             setTimeout(() => {
-              const el = document.getElementById('entertainment');
+              const el = document.getElementById('entertainment-videos');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }, 100);
           }}
-          className="text-slate-300 hover:text-amber-400 flex items-center gap-1 shrink-0"
+          className="text-slate-300 flex items-center gap-1.5"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-          <span>فيديوهات ترفيهية</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+          <span>{t('videos')}</span>
         </button>
       </div>
     </header>

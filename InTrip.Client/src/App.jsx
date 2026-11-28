@@ -18,8 +18,10 @@ import WhatsAppPopupWidget from './components/WhatsAppPopupWidget';
 import Footer from './components/Footer';
 import { tripsApi, destinationsApi, categoriesApi, authApi } from './api';
 import { Sparkles, Filter, CheckCircle2, Globe } from 'lucide-react';
+import { useLanguage } from './context/LanguageContext';
 
 export default function App() {
+  const { isRtl, t } = useLanguage();
   const [user, setUser] = useState(null);
   const [trips, setTrips] = useState([]);
   const [destinations, setDestinations] = useState([]);
@@ -196,24 +198,26 @@ export default function App() {
       ) : activeTab === 'flights' ? (
         <FlightsPage user={user} />
       ) : activeTab === 'outbound' ? (
-        <div className="bg-white min-h-[60vh] py-16 text-center text-right">
+        <div className={`bg-white min-h-[60vh] py-16 text-center ${isRtl ? 'text-right' : 'text-left'}`}>
           <div className="max-w-4xl mx-auto px-4">
             <div className="w-16 h-16 bg-blue-100 text-[#0a3871] rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Globe className="w-8 h-8" />
             </div>
-            <h1 className="text-3xl font-black text-[#0a3871] mb-2 text-center">رحلات السياحة الخارجية (Outbound)</h1>
+            <h1 className="text-3xl font-black text-[#0a3871] mb-2 text-center">{t('outboundTitle')}</h1>
             <p className="text-slate-500 text-sm max-w-md mx-auto text-center mb-8">
-              برامج سياحية متكاملة إلى تركيا (إسطنبول، طرابزون)، دبي، جورجيا، لبنان، وجزر المالديف شاملة الطيران والفنادق والجولات.
+              {t('outboundDesc')}
             </p>
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
-              <p className="text-amber-900 font-bold text-sm mb-3">هل تخطط لرحلة خارجية مخصصة؟</p>
+              <p className="text-amber-900 font-bold text-sm mb-3">
+                {isRtl ? 'هل تخطط لرحلة خارجية مخصصة؟' : 'Planning a custom international itinerary?'}
+              </p>
               <a
                 href="https://wa.me/201025924914"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-block bg-[#0a2240] hover:bg-[#071a33] text-[#d4af37] border border-[#d4af37]/40 font-bold text-xs px-6 py-3 rounded-xl transition shadow-md"
               >
-                تواصل مع قسم الرحلات الدولية عبر الواتساب (+20 10 25924914)
+                {t('contactForOutbound')} (+20 10 25924914)
               </a>
             </div>
           </div>
@@ -239,14 +243,14 @@ export default function App() {
           {/* Trips Catalog Section */}
           <section id="trips-section" className="py-20 bg-white border-t border-slate-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10 text-right">
+              <div className={`flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10 ${isRtl ? 'text-right' : 'text-left'}`}>
                 <div>
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full mb-2">
-                    <Sparkles className="w-3.5 h-3.5" /> برامج وجداول الرحلات
+                    <Sparkles className="w-3.5 h-3.5" /> {isRtl ? 'برامج وجداول الرحلات' : 'Tour Schedules & Programs'}
                   </div>
-                  <h2 className="text-3xl font-black text-slate-900">أحدث الرحلات المتاحة للحجز الآن</h2>
+                  <h2 className="text-3xl font-black text-slate-900">{t('availableTrips')}</h2>
                   <p className="text-slate-500 text-sm mt-1">
-                    استعرض برامجنا اليومية المتنوعة واحجز مقعدك بأفضل سعر
+                    {t('availableTripsDesc')}
                   </p>
                 </div>
 
@@ -254,7 +258,7 @@ export default function App() {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
                     <Filter className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="text-slate-500">ترتيب حسب:</span>
+                    <span className="text-slate-500">{t('sortBy')}</span>
                     <select
                       value={filters.sortBy}
                       onChange={(e) => {
@@ -264,9 +268,9 @@ export default function App() {
                       }}
                       className="bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer"
                     >
-                      <option value="newest">الأحدث أولاً</option>
-                      <option value="price_asc">الأقل سعراً</option>
-                      <option value="price_desc">الأعلى سعراً</option>
+                      <option value="newest">{t('newestFirst')}</option>
+                      <option value="price_asc">{t('priceLowHigh')}</option>
+                      <option value="price_desc">{t('priceHighLow')}</option>
                     </select>
                   </div>
 
@@ -279,7 +283,7 @@ export default function App() {
                       }}
                       className="text-xs text-rose-600 hover:text-rose-700 font-bold px-2 py-1.5 transition cursor-pointer"
                     >
-                      إلغاء الفلاتر
+                      {t('resetFilters')}
                     </button>
                   )}
                 </div>
@@ -289,12 +293,12 @@ export default function App() {
               {loading ? (
                 <div className="py-20 text-center text-slate-400">
                   <div className="inline-block w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-3" />
-                  <p className="text-sm font-semibold">جاري تحميل الرحلات المميزة...</p>
+                  <p className="text-sm font-semibold">{isRtl ? 'جاري تحميل الرحلات المميزة...' : 'Loading trips...'}</p>
                 </div>
               ) : trips.length === 0 ? (
                 <div className="py-20 text-center text-slate-400 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                  <p className="text-base font-bold text-slate-700">لم يتم العثور على رحلات تطابق هذا البحث</p>
-                  <p className="text-xs mt-1">جرب تغيير الوجهة أو البحث عن نشاط آخر</p>
+                  <p className="text-base font-bold text-slate-700">{t('noTrips')}</p>
+                  <p className="text-xs mt-1">{isRtl ? 'جرب تغيير الوجهة أو البحث عن نشاط آخر' : 'Try changing filters or search terms'}</p>
                   <button
                     onClick={() => {
                       const reset = { search: '', destinationId: null, categoryId: null, sortBy: 'newest' };
@@ -303,7 +307,7 @@ export default function App() {
                     }}
                     className="mt-4 bg-amber-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer"
                   >
-                    عرض كل الرحلات
+                    {t('resetFilters')}
                   </button>
                 </div>
               ) : (

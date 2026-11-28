@@ -1,7 +1,10 @@
 import React from 'react';
 import { Search, MapPin, Tag, Sparkles } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Hero({ destinations, categories, filters, setFilters, onSearch }) {
+  const { isRtl, t } = useLanguage();
+
   return (
     <section className="relative overflow-hidden bg-[#071a33] py-20 lg:py-32 text-white">
       {/* Background Image: Joura Travel Fjord & Mountain Landscape */}
@@ -15,16 +18,20 @@ export default function Hero({ destinations, categories, filters, setFilters, on
         {/* Top Badge */}
         <div className="inline-flex items-center gap-2 bg-[#d4af37]/15 backdrop-blur-md border border-[#d4af37]/40 px-5 py-2 rounded-full text-xs font-bold text-[#f3e5ab] mb-6 shadow-lg shadow-black/20">
           <Sparkles className="w-4 h-4 text-[#d4af37]" />
-          <span>Joura Travel • Travel with Intention | أفضل برامج السفر والسياحة</span>
+          <span>Joura Travel • Travel with Intention | {t('heroBadge')}</span>
         </div>
 
         {/* Main Title */}
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight max-w-4xl mx-auto drop-shadow-md">
-          سافر، اكتشف، وعيش المعنى الحقيقي للسفر مع <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#d4af37] via-[#f5e6b3] to-[#c5a059]">Joura Travel</span>
+          {t('heroTitle1')}{' '}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#d4af37] via-[#f5e6b3] to-[#c5a059]">
+            Joura Travel
+          </span>{' '}
+          {t('heroTitle2')}
         </h1>
 
         <p className="mt-5 text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto font-normal leading-relaxed drop-shadow-sm">
-          Travel with Intention — بوابتك لأجمل الرحلات السياحية، العطلات الفاخرة، تذاكر الطيران والتأشيرات، وبرامج العمرة والحج بأرقى المعايير.
+          {t('heroDesc')}
         </p>
 
         {/* Search & Filter Bar */}
@@ -35,30 +42,34 @@ export default function Hero({ destinations, categories, filters, setFilters, on
           >
             {/* Search Keyword */}
             <div className="relative">
-              <label className="block text-[11px] font-bold text-slate-500 mb-1 text-right">ابحث بالاسم</label>
+              <label className={`block text-[11px] font-bold text-slate-500 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+                {isRtl ? 'ابحث بالاسم' : 'Search keyword'}
+              </label>
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                <Search className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} pointer-events-none`} />
                 <input
                   type="text"
-                  placeholder="اسم الرحلة أو النشاط..."
+                  placeholder={t('searchPlaceholder')}
                   value={filters.search}
                   onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                  className="w-full pl-3 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#d4af37] focus:bg-white transition"
+                  className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#d4af37] focus:bg-white transition`}
                 />
               </div>
             </div>
 
             {/* Destination Dropdown */}
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 mb-1 text-right">الوجهة</label>
+              <label className={`block text-[11px] font-bold text-slate-500 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+                {isRtl ? 'الوجهة' : 'Destination'}
+              </label>
               <div className="relative flex items-center">
-                <MapPin className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                <MapPin className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} pointer-events-none`} />
                 <select
                   value={filters.destinationId || ''}
                   onChange={(e) => setFilters({ ...filters, destinationId: e.target.value ? Number(e.target.value) : null })}
-                  className="w-full pl-3 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#d4af37] focus:bg-white transition appearance-none cursor-pointer"
+                  className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#d4af37] focus:bg-white transition appearance-none cursor-pointer`}
                 >
-                  <option value="">كل الوجهات</option>
+                  <option value="">{t('allDestinations')}</option>
                   {destinations.map((d) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
@@ -68,15 +79,17 @@ export default function Hero({ destinations, categories, filters, setFilters, on
 
             {/* Category Dropdown */}
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 mb-1 text-right">نوع الرحلة</label>
+              <label className={`block text-[11px] font-bold text-slate-500 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+                {isRtl ? 'نوع الرحلة' : 'Category'}
+              </label>
               <div className="relative flex items-center">
-                <Tag className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                <Tag className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} pointer-events-none`} />
                 <select
                   value={filters.categoryId || ''}
                   onChange={(e) => setFilters({ ...filters, categoryId: e.target.value ? Number(e.target.value) : null })}
-                  className="w-full pl-3 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#d4af37] focus:bg-white transition appearance-none cursor-pointer"
+                  className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#d4af37] focus:bg-white transition appearance-none cursor-pointer`}
                 >
-                  <option value="">كل الأنواع</option>
+                  <option value="">{t('allCategories')}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -91,7 +104,7 @@ export default function Hero({ destinations, categories, filters, setFilters, on
                 className="w-full bg-gradient-to-r from-[#c5a059] to-[#e5b85a] hover:from-[#b89047] hover:to-[#d4af37] text-[#071a33] font-black py-3 px-6 rounded-xl shadow-lg shadow-[#c5a059]/30 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 text-sm cursor-pointer"
               >
                 <Search className="w-4 h-4 text-[#071a33]" />
-                <span>ابحث الآن</span>
+                <span>{t('searchButton')}</span>
               </button>
             </div>
           </form>

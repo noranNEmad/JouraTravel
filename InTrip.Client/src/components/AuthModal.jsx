@@ -7,6 +7,7 @@ import {
   Phone,
 } from "lucide-react";
 import { authApi } from "../api";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function AuthModal({
   isOpen,
@@ -14,6 +15,7 @@ export default function AuthModal({
   initialMode = "login",
   onAuthSuccess,
 }) {
+  const { isRtl, t } = useLanguage();
   const [mode, setMode] = useState(initialMode); // 'login' or 'register'
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -67,8 +69,7 @@ export default function AuthModal({
       onClose();
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          "حدث خطأ في التسجيل، تأكد من البيانات المدخلة",
+        err.response?.data?.message || t('authError')
       );
     } finally {
       setLoading(false);
@@ -78,7 +79,7 @@ export default function AuthModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 text-right font-['Cairo',sans-serif]"
+      className={`fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 font-['Cairo',sans-serif] ${isRtl ? 'text-right' : 'text-left'}`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -88,8 +89,8 @@ export default function AuthModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="إغلاق"
-          className="absolute top-4 left-4 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer"
+          aria-label={isRtl ? 'إغلاق' : 'Close'}
+          className={`absolute top-4 ${isRtl ? 'left-4' : 'right-4'} w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer`}
         >
           <X className="w-5 h-5" />
         </button>
@@ -100,14 +101,10 @@ export default function AuthModal({
             <User className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-black text-slate-900">
-            {mode === "login"
-              ? "مرحباً بك مجدداً في جورا ترافيل"
-              : "إنشاء حساب جديد في جورا ترافيل"}
+            {mode === "login" ? t('loginTitle') : t('registerTitle')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {mode === "login"
-              ? "سجل دخولك لمتابعة رحلاتك وحجوزاتك"
-              : "انضم إلينا واستمتع بأفضل العروض والخصومات الحصرية"}
+            {mode === "login" ? t('loginSubtitle') : t('registerSubtitle')}
           </p>
         </div>
 
@@ -125,34 +122,35 @@ export default function AuthModal({
           {mode === "register" && (
             <>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  الاسم بالكامل
+                <label className={`block text-xs font-bold text-slate-700 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('fullNameLabel')}
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+                  <User className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-3`} />
                   <input
                     type="text"
                     required
-                    placeholder="سارة أحمد"
+                    placeholder={isRtl ? 'سارة أحمد' : 'John Doe'}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white"
+                    className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  رقم الهاتف
+                <label className={`block text-xs font-bold text-slate-700 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('phoneLabel')}
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+                  <Phone className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-3`} />
                   <input
                     type="tel"
-                    placeholder="01xxxxxxxxx"
+                    required
+                    placeholder="01012345678"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white"
+                    className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white`}
                   />
                 </div>
               </div>
@@ -160,37 +158,37 @@ export default function AuthModal({
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              البريد الإلكتروني
+            <label className={`block text-xs font-bold text-slate-700 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+              {t('emailLabel')}
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+              <Mail className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-3`} />
               <input
                 type="email"
                 required
+                autoComplete="off"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white text-left"
-                dir="ltr"
+                className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white`}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              كلمة المرور
+            <label className={`block text-xs font-bold text-slate-700 mb-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+              {t('passwordLabel')}
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+              <Lock className={`w-4 h-4 text-slate-400 absolute ${isRtl ? 'right-3' : 'left-3'} top-3`} />
               <input
                 type="password"
                 required
+                autoComplete="new-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white text-left"
-                dir="ltr"
+                className={`w-full ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white`}
               />
             </div>
           </div>
@@ -198,47 +196,27 @@ export default function AuthModal({
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black py-3 rounded-xl shadow-lg shadow-amber-500/25 transition cursor-pointer disabled:opacity-50 text-sm mt-2"
+            className="w-full mt-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black py-3 rounded-xl shadow-lg shadow-amber-500/25 transition disabled:opacity-50 cursor-pointer"
           >
-            {loading
-              ? "جاري التحميل..."
-              : mode === "login"
-                ? "تسجيل الدخول"
-                : "إنشاء الحساب الآن"}
+            {loading ? "..." : mode === "login" ? t('loginBtn') : t('registerBtn')}
           </button>
         </form>
 
-        {/* Switch Mode Footer */}
-        <div className="mt-6 text-center text-xs text-slate-500">
-          {mode === "login" ? (
-            <p>
-              ليس لديك حساب بعد؟{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("register");
-                  setError("");
-                }}
-                className="text-amber-600 font-bold hover:underline cursor-pointer"
-              >
-                إنشاء حساب جديد
-              </button>
-            </p>
-          ) : (
-            <p>
-              لديك حساب بالفعل؟{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError("");
-                }}
-                className="text-amber-600 font-bold hover:underline cursor-pointer"
-              >
-                تسجيل الدخول
-              </button>
-            </p>
-          )}
+        {/* Footer switch mode */}
+        <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+          <p className="text-xs text-slate-500">
+            {mode === "login" ? t('noAccount') : t('haveAccount')}{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === "login" ? "register" : "login");
+                setError("");
+              }}
+              className="text-amber-600 font-bold hover:underline cursor-pointer"
+            >
+              {mode === "login" ? t('createAccountLink') : t('loginLink')}
+            </button>
+          </p>
         </div>
       </div>
     </div>
