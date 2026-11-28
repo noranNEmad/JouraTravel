@@ -5,8 +5,6 @@ import {
   Lock,
   User,
   Phone,
-  Sparkles,
-  ShieldCheck,
 } from "lucide-react";
 import { authApi } from "../api";
 
@@ -34,7 +32,7 @@ export default function AuthModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Keep inputs completely blank when opening modal and defeat browser late autofill
+  // Reset inputs when modal opens
   useEffect(() => {
     if (isOpen) {
       setEmail("");
@@ -42,21 +40,6 @@ export default function AuthModal({
       setFullName("");
       setPhoneNumber("");
       setError("");
-
-      const t1 = setTimeout(() => {
-        setEmail("");
-        setPassword("");
-      }, 50);
-
-      const t2 = setTimeout(() => {
-        setEmail("");
-        setPassword("");
-      }, 200);
-
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-      };
     }
   }, [isOpen]);
 
@@ -90,20 +73,6 @@ export default function AuthModal({
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoAdmin = () => {
-    setMode("login");
-    setEmail("admin@intrip.com");
-    setPassword("AdminPassword123!");
-    setError("");
-  };
-
-  const fillDemoUser = () => {
-    setMode("login");
-    setEmail("user@intrip.com");
-    setPassword("UserPassword123!");
-    setError("");
   };
 
   return (
@@ -142,30 +111,6 @@ export default function AuthModal({
           </p>
         </div>
 
-        {/* Quick 1-Click Login Box */}
-        <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 mb-5 text-right">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 mb-2">
-            <Sparkles className="w-4 h-4 text-amber-600" />
-            <span>تجربة سريعة للصلاحيات (1-Click Login):</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={fillDemoAdmin}
-              className="bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-xl transition flex items-center justify-center gap-1 cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" /> تجربة الأدمن
-            </button>
-            <button
-              type="button"
-              onClick={fillDemoUser}
-              className="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-xl transition flex items-center justify-center gap-1 cursor-pointer"
-            >
-              <User className="w-3.5 h-3.5" /> تجربة المستخدم
-            </button>
-          </div>
-        </div>
-
         {error && (
           <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3 rounded-xl font-medium">
             {error}
@@ -175,25 +120,8 @@ export default function AuthModal({
         {/* Form */}
         <form
           onSubmit={handleSubmit}
-          autoComplete="off"
           className="space-y-3.5"
         >
-          {/* Decoy hidden inputs to prevent Google Chrome/Edge from autofilling saved credentials */}
-          <input
-            type="text"
-            name="fake_email_prevent_autofill"
-            style={{ display: "none" }}
-            tabIndex={-1}
-            autoComplete="off"
-          />
-          <input
-            type="password"
-            name="fake_pass_prevent_autofill"
-            style={{ display: "none" }}
-            tabIndex={-1}
-            autoComplete="off"
-          />
-
           {mode === "register" && (
             <>
               <div>
@@ -238,16 +166,13 @@ export default function AuthModal({
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
               <input
-                type="text"
-                name="joura_user_email_no_autofill"
+                type="email"
                 required
-                readOnly
-                onFocus={(e) => e.target.removeAttribute("readonly")}
-                autoComplete="off"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white"
+                className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white text-left"
+                dir="ltr"
               />
             </div>
           </div>
@@ -260,15 +185,12 @@ export default function AuthModal({
               <Lock className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
               <input
                 type="password"
-                name="joura_user_password_no_autofill"
                 required
-                readOnly
-                onFocus={(e) => e.target.removeAttribute("readonly")}
-                autoComplete="new-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white"
+                className="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 focus:bg-white text-left"
+                dir="ltr"
               />
             </div>
           </div>
