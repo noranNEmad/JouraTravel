@@ -241,7 +241,7 @@ tel:${phone}`;
         tripId: 1,
         customerName: fullName,
         customerPhone: phone,
-        customerEmail: user ? user.email : 'guest@intrip.com',
+        customerEmail: user ? user.email : 'guest@jouratravel.com',
         numberOfPeople: adultsCount + childrenCount + infantsCount,
         travelDate: travelDate,
         selectedHotel: `${selectedPackage.title} - ${roomLabel}`,

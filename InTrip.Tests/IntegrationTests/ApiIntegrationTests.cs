@@ -59,7 +59,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
         // Arrange
         var loginPayload = new
         {
-            email = "admin@intrip.com",
+            email = "admin@jouratravel.com",
             password = "AdminPassword123!"
         };
 
@@ -70,7 +70,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         
         var json = await response.Content.ReadFromJsonAsync<JsonElement>();
-        json.GetProperty("email").GetString().Should().Be("admin@intrip.com");
+        json.GetProperty("email").GetString().Should().Be("admin@jouratravel.com");
         json.GetProperty("role").GetString().Should().Be("Admin");
         json.GetProperty("token").GetString().Should().NotBeNullOrWhiteSpace();
     }

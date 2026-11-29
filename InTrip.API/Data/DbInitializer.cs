@@ -23,8 +23,20 @@ public static class DbInitializer
         }
 
         // 2. Seed Admin User (Configurable via Environment Variables)
-        var adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "admin@intrip.com";
+        var adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "admin@jouratravel.com";
         var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? "AdminPassword123!";
+
+        // Migrate legacy admin@intrip.com to new admin email if present
+        var legacyAdmin = await userManager.FindByEmailAsync("admin@intrip.com");
+        if (legacyAdmin != null && adminEmail != "admin@intrip.com")
+        {
+            legacyAdmin.Email = adminEmail;
+            legacyAdmin.UserName = adminEmail;
+            legacyAdmin.NormalizedEmail = adminEmail.ToUpperInvariant();
+            legacyAdmin.NormalizedUserName = adminEmail.ToUpperInvariant();
+            await userManager.UpdateAsync(legacyAdmin);
+        }
+
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
         if (adminUser == null)
         {
@@ -44,7 +56,19 @@ public static class DbInitializer
         }
 
         // 3. Seed Demo User
-        var userEmail = "user@intrip.com";
+        var userEmail = "user@jouratravel.com";
+
+        // Migrate legacy user@intrip.com to new user email if present
+        var legacyUser = await userManager.FindByEmailAsync("user@intrip.com");
+        if (legacyUser != null && userEmail != "user@intrip.com")
+        {
+            legacyUser.Email = userEmail;
+            legacyUser.UserName = userEmail;
+            legacyUser.NormalizedEmail = userEmail.ToUpperInvariant();
+            legacyUser.NormalizedUserName = userEmail.ToUpperInvariant();
+            await userManager.UpdateAsync(legacyUser);
+        }
+
         var demoUser = await userManager.FindByEmailAsync(userEmail);
         if (demoUser == null)
         {

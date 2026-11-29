@@ -127,7 +127,7 @@ tel:${phone}`;
       tripId: 1, // Generic reference
       customerName: fullName,
       customerPhone: phone,
-      customerEmail: user ? user.email : 'guest@intrip.com',
+      customerEmail: user ? user.email : 'guest@jouratravel.com',
       numberOfPeople: adultsCount + childrenCount + infantsCount,
       bookingDate: new Date().toISOString(),
       travelDate: departureDate,
