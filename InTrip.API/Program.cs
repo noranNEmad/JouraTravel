@@ -133,20 +133,28 @@ builder.Services.AddRateLimiter(options =>
         });
     });
 
-    // Auth Strict Limiter: 6 attempts per minute per IP
-    options.AddFixedWindowLimiter("auth-strict", opt =>
+    // Auth Strict Limiter: 5 attempts per minute per IP specifically (anti brute force)
+    options.AddPolicy("auth-strict", httpContext =>
     {
-        opt.PermitLimit = 6;
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.QueueLimit = 0;
+        var clientIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
     });
 
-    // Chat / AI Limiter: 20 messages per minute
-    options.AddFixedWindowLimiter("chat-limiter", opt =>
+    // Chat / AI Limiter: 20 messages per minute per IP
+    options.AddPolicy("chat-limiter", httpContext =>
     {
-        opt.PermitLimit = 20;
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.QueueLimit = 0;
+        var clientIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
     });
 });
 
