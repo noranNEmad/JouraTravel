@@ -200,7 +200,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
         tripTitle,
         hotel,
         travelDateStr,
-        b.peopleCount || 1,
+        b.numberOfPeople || b.peopleCount || 1,
         isCouplesStr,
         coupon,
         discount,
@@ -251,7 +251,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
       : (isRtl ? 'الرحلة المطلوبة' : 'the requested trip');
     const bookingRef = formatBookingRef(booking);
     const hotel = booking.selectedHotel || (isRtl ? 'الفندق الأساسي' : 'Standard Hotel');
-    const people = booking.peopleCount || 1;
+    const people = booking.numberOfPeople || booking.peopleCount || 1;
     const travelDate = booking.travelDate
       ? new Date(booking.travelDate).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US')
       : (isRtl ? 'غير محدد' : 'Not set');
@@ -1045,7 +1045,7 @@ export default function AdminDashboard({ destinations, categories, onBackToSite 
                       </td>
                       <td className="py-3 px-3">
                         <div className="font-bold text-slate-800">
-                          {b.peopleCount} {isRtl ? 'أفراد' : 'Guests'}
+                          {b.numberOfPeople || b.peopleCount || 1} {isRtl ? 'أفراد' : 'Guests'}
                         </div>
                         <div className="text-slate-400 text-[11px]">
                           {b.travelDate ? new Date(b.travelDate).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US') : (isRtl ? 'غير محدد' : 'Not set')}

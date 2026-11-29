@@ -1,6 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,15 @@ foreach (var file in envFiles)
 }
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Forwarded Headers to extract real client IP behind reverse proxies (e.g. Vercel)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Clear default loopback network/proxy restrictions so proxy headers from Vercel are accepted
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // 1. High-Security Database Configuration
 var dbProvider = Environment.GetEnvironmentVariable("DATABASE_PROVIDER") 
@@ -188,6 +198,9 @@ builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
 
+// Must be the first middleware so RemoteIpAddress reflects the actual client, not reverse proxies
+app.UseForwardedHeaders();
+
 // 6. Security Headers Middleware (OWASP Hardening)
 app.Use(async (context, next) =>
 {
@@ -203,7 +216,7 @@ app.Use(async (context, next) =>
     context.Response.Headers.Append("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     // Content Security Policy
     context.Response.Headers.Append("Content-Security-Policy", 
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self' https: blob:; frame-src 'self' https://www.facebook.com https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' http://localhost:* ws://localhost:* https://*.fbcdn.net;");
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self' https: blob:; frame-src 'self' https://www.facebook.com https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' http://localhost:* ws://localhost:* https://*.runasp.net http://*.runasp.net https://*.fbcdn.net https://api.open-meteo.com;");
 
     // Remove Server signature headers for information disclosure protection
     context.Response.Headers.Remove("Server");
