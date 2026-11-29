@@ -225,6 +225,29 @@ using (var scope = app.Services.CreateScope())
 // 8. Pipeline middlewares
 if (!app.Environment.IsDevelopment())
 {
+    // Security: Prevent stack trace leakage in production (OWASP Error Handling)
+    app.UseExceptionHandler(errorApp =>
+    {
+        errorApp.Run(async context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            context.Response.ContentType = "application/json; charset=utf-8";
+
+            var exceptionFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
+            if (exceptionFeature?.Error != null)
+            {
+                var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogError(exceptionFeature.Error, "Security Alert: Internal Server Error on path {Path}", exceptionFeature.Path);
+            }
+
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = "حدث خطأ غير متوقع في الخادم. تم تسجيل العملية للمراجعة.",
+                status = 500
+            });
+        });
+    });
+
     // Security: Strict Transport Security (HSTS) & HTTPS enforcement in production
     app.UseHsts();
     app.UseHttpsRedirection();

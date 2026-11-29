@@ -18,15 +18,18 @@ public class AuthController : ControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _configuration = configuration;
+        _logger = logger;
     }
 
     [EnableRateLimiting("auth-strict")]
@@ -63,19 +66,24 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email);
+        var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
         if (user == null)
         {
+            _logger.LogWarning("Security Alert: Failed login attempt for non-existent email {Email} from IP {IP}", dto.Email, clientIp);
             return Unauthorized(new { message = "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
         }
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
+            _logger.LogWarning("Security Alert: Account {Email} has been LOCKED OUT due to excessive failed attempts from IP {IP}", dto.Email, clientIp);
             return StatusCode(StatusCodes.Status423Locked, new { message = "تم قفل الحساب مؤقتاً لمدة 15 دقيقة بسبب كثرة محاولات الدخول الخاطئة لحماية أمان حسابك." });
         }
 
         if (!result.Succeeded)
         {
+            _logger.LogWarning("Security Alert: Invalid password for account {Email} from IP {IP}", dto.Email, clientIp);
             return Unauthorized(new { message = "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
         }
 
@@ -114,10 +122,15 @@ public class AuthController : ControllerBase
             new(ClaimTypes.Role, role)
         };
 
-        var jwtKey = _configuration["Jwt:Key"] ?? "InTrip_Super_Secret_Key_For_Jwt_Auth_2026_Minimum_32_Chars_Long!";
+        var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") 
+            ?? _configuration["Jwt:Key"] 
+            ?? "InTrip_Super_Secret_Key_For_Jwt_Auth_2026_Minimum_32_Chars_Long!";
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expires = DateTime.UtcNow.AddDays(7);
+
+        // Security: Shorter token lifetime (24 hours instead of 7 days) to limit stolen token exposure
+        var hoursDuration = int.TryParse(Environment.GetEnvironmentVariable("JWT_DURATION_HOURS"), out var h) ? h : 24;
+        var expires = DateTime.UtcNow.AddHours(hoursDuration);
 
         var token = new JwtSecurityToken(
             issuer: _configuration["Jwt:Issuer"] ?? "InTrip.API",
