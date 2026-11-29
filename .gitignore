@@ -21,6 +21,7 @@ out/
 dist/
 dist-ssr/
 publish/
+publish_output/
 *.zip
 *.tar.gz
 *.dll
