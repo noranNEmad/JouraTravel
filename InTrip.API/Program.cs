@@ -150,31 +150,19 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-// 5. Hardened CORS Configuration
-var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000")
+// 5. Hardened CORS Configuration (OWASP & Security Checklist Compliance)
+var defaultOrigins = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,https://joura-travel-zeta.vercel.app,https://joura-travel.vercel.app";
+var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? defaultOrigins)
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("StrictCors", policy =>
     {
-        if (allowedOrigins.Contains("*"))
-        {
-            policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
-        }
-        else
-        {
-            policy.WithOrigins(allowedOrigins)
-                  .AllowAnyHeader()
-                  .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
-                  .AllowCredentials();
-        }
-    });
-
-    // Fallback for development flexibility
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+              .AllowCredentials();
     });
 });
 
@@ -236,7 +224,7 @@ using (var scope = app.Services.CreateScope())
 
 // 8. Pipeline middlewares
 app.UseRateLimiter();
-app.UseCors("AllowAll");
+app.UseCors("StrictCors");
 
 app.UseAuthentication();
 app.UseAuthorization();

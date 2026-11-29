@@ -18,5 +18,8 @@ export default defineConfig({
         secure: false,
       }
     }
+  },
+  build: {
+    sourcemap: false, // Security: Disable production source maps to avoid leaking full original source code
   }
 })

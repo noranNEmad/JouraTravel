@@ -39,23 +39,47 @@ public class BookingsController : ControllerBase
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        var baseTotal = trip.Price * dto.NumberOfPeople;
-        var finalTotal = Math.Max(0, baseTotal - dto.DiscountAmount);
+        // Security: Server-side pricing & coupon calculation (defense against price tampering)
+        var baseTotal = trip.Price * Math.Max(1, dto.NumberOfPeople);
+        decimal verifiedDiscount = 0;
+
+        if (!string.IsNullOrWhiteSpace(dto.CouponCode))
+        {
+            var code = dto.CouponCode.Trim().ToUpperInvariant();
+            if (code == "JOURA2026")
+            {
+                verifiedDiscount = 250m;
+            }
+            else if (code == "JOURA10")
+            {
+                verifiedDiscount = Math.Round(baseTotal * 0.10m, 2);
+            }
+            else if (code == "WELCOME")
+            {
+                verifiedDiscount = 150m;
+            }
+            else
+            {
+                verifiedDiscount = 0;
+            }
+        }
+
+        var finalTotal = Math.Max(0, baseTotal - verifiedDiscount);
 
         var booking = new Booking
         {
             TripId = dto.TripId,
             UserId = userId,
-            CustomerName = dto.CustomerName,
-            CustomerEmail = dto.CustomerEmail,
-            CustomerPhone = dto.CustomerPhone,
-            NumberOfPeople = dto.NumberOfPeople,
+            CustomerName = dto.CustomerName?.Trim() ?? string.Empty,
+            CustomerEmail = dto.CustomerEmail?.Trim() ?? string.Empty,
+            CustomerPhone = dto.CustomerPhone?.Trim() ?? string.Empty,
+            NumberOfPeople = Math.Max(1, dto.NumberOfPeople),
             TotalPrice = finalTotal,
             BookingDate = DateTime.UtcNow,
             TravelDate = dto.TravelDate ?? trip.StartDate,
             SelectedHotel = dto.SelectedHotel,
-            CouponCode = dto.CouponCode,
-            DiscountAmount = dto.DiscountAmount,
+            CouponCode = !string.IsNullOrWhiteSpace(dto.CouponCode) ? dto.CouponCode.Trim().ToUpperInvariant() : null,
+            DiscountAmount = verifiedDiscount,
             IsCouples = dto.IsCouples,
             MarriageProofNote = dto.MarriageProofNote,
             AdditionalDetails = dto.AdditionalDetails,
@@ -76,6 +100,8 @@ public class BookingsController : ControllerBase
         return CreatedAtAction(nameof(GetBookingById), new { id = booking.Id }, booking);
     }
 
+    // Security: Authenticated only + IDOR prevention
+    [Authorize]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Booking>> GetBookingById(int id)
     {
@@ -86,6 +112,15 @@ public class BookingsController : ControllerBase
         if (booking == null)
         {
             return NotFound(new { message = "الحجز غير موجود" });
+        }
+
+        // Security: Ensure caller is Admin or the actual owner of the booking
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        if (!isAdmin && (string.IsNullOrEmpty(currentUserId) || booking.UserId != currentUserId))
+        {
+            return Forbid();
         }
 
         return booking;

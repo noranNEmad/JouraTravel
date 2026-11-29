@@ -22,8 +22,9 @@ public static class DbInitializer
             }
         }
 
-        // 2. Seed Admin User
-        var adminEmail = "admin@intrip.com";
+        // 2. Seed Admin User (Configurable via Environment Variables)
+        var adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "admin@intrip.com";
+        var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? "AdminPassword123!";
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
         if (adminUser == null)
         {
@@ -31,11 +32,11 @@ public static class DbInitializer
             {
                 UserName = adminEmail,
                 Email = adminEmail,
-                FullName = "InTrip Administrator",
+                FullName = "Joura Administrator",
                 EmailConfirmed = true,
-                PhoneNumber = "01000000001"
+                PhoneNumber = "01025924914"
             };
-            var result = await userManager.CreateAsync(adminUser, "AdminPassword123!");
+            var result = await userManager.CreateAsync(adminUser, adminPassword);
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(adminUser, "Admin");
