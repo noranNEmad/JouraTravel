@@ -87,6 +87,26 @@ public static class DbInitializer
             }
         }
 
+        // 3.1 Seed Personal User (ko.norsn.1999@gmail.com)
+        var personalEmail = "ko.norsn.1999@gmail.com";
+        var personalUser = await userManager.FindByEmailAsync(personalEmail);
+        if (personalUser == null)
+        {
+            personalUser = new ApplicationUser
+            {
+                UserName = personalEmail,
+                Email = personalEmail,
+                FullName = "نوران عماد",
+                EmailConfirmed = true,
+                PhoneNumber = "01025924914"
+            };
+            var result = await userManager.CreateAsync(personalUser, "UserPassword123!");
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(personalUser, "User");
+            }
+        }
+
         // 4. Seed Categories
         if (!context.Categories.Any())
         {
