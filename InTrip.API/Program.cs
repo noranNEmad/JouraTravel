@@ -223,6 +223,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 // 8. Pipeline middlewares
+if (!app.Environment.IsDevelopment())
+{
+    // Security: Strict Transport Security (HSTS) & HTTPS enforcement in production
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 app.UseRateLimiter();
 app.UseCors("StrictCors");
 
