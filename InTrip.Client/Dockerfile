@@ -1,17 +1,21 @@
-# Stage 1: Build React
+# Stage 1: Build React (Alpine + layer cache + non-root)
 FROM node:20-alpine AS build
 WORKDIR /app
+RUN chown node:node /app
 
-COPY package*.json ./
-RUN npm install
+USER node
+COPY --chown=node:node package.json package-lock.json ./
+RUN npm ci
 
-COPY . .
+COPY --chown=node:node . .
 RUN npm run build
 
-# Stage 2: Serve with Nginx
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Stage 2: Serve with non-root Nginx (Alpine)
+FROM nginxinc/nginx-unprivileged:alpine
 
-EXPOSE 80
+COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+
+USER nginx
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]

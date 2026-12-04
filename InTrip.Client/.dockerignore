@@ -1,0 +1,15 @@
+node_modules
+npm-debug.log*
+.git
+.gitignore
+dist
+build
+.env
+.env.*
+!.env.example
+.vscode
+.idea
+*.md
+Dockerfile
+.dockerignore
+vercel.json
